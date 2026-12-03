@@ -106,6 +106,19 @@
 .ob .sub { color:var(--color-fg-muted); margin:var(--cds-gap-xs) 0 0; max-width:70ch; }
 .ob .lead { font-size:var(--cds-font-size-body); max-width:75ch; margin:var(--cds-gap-sm) 0 0; line-height:1.5; }
 .ob .lead b { font-variant-numeric:tabular-nums; }
+.ob .fontes { display:flex; flex-wrap:wrap; align-items:center; gap:var(--cds-gap-sm); margin:0; }
+.ob .fontes .ctx { color:var(--color-fg-muted); font-size:var(--cds-font-size-caption); margin-right:var(--cds-gap-xs); }
+.ob .fontes .tag { font-size:var(--cds-font-size-caption); color:var(--color-fg-muted); background:var(--color-panel); border:1px solid var(--color-border-line); border-radius:999px; padding:3px 10px; white-space:nowrap; }
+.ob .fontes .tag b { color:var(--color-fg); font-weight:600; margin-right:4px; }
+.ob .resumo { display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:var(--cds-gap-md); margin:var(--cds-gap-md) 0 0; }
+.ob .resumo .rs { background:var(--color-panel); border:1px solid var(--color-border-line); border-left:4px solid var(--color-border-line); border-radius:var(--cds-radius); padding:var(--cds-gap-md); }
+.ob .resumo .rs.hl { border-left-color:var(--cds-chart-status-critical); }
+.ob .resumo .rk { color:var(--color-fg-muted); font-size:var(--cds-font-size-caption); text-transform:uppercase; letter-spacing:.04em; }
+.ob .resumo .rv { margin-top:var(--cds-gap-xs); line-height:1.1; }
+.ob .resumo .rv b { font-family:var(--font-anthropic-serif); font-weight:400; font-size:2rem; font-variant-numeric:tabular-nums; }
+.ob .resumo .rv span { color:var(--color-fg-muted); font-size:var(--cds-font-size-body); margin-left:4px; }
+.ob .resumo p { margin:var(--cds-gap-sm) 0 0; font-size:var(--cds-font-size-body); line-height:1.5; }
+.ob .resumo p b { font-variant-numeric:tabular-nums; }
 .ob .kpis { display:grid; grid-template-columns:repeat(auto-fit,minmax(130px,1fr)); gap:var(--cds-gap-md); }
 .ob .card { background:var(--color-panel); border:1px solid var(--color-border-line); border-radius:var(--cds-radius); padding:var(--cds-pad-lg); position:relative; }
 .ob .kpi .lbl { color:var(--color-fg-muted); font-size:var(--cds-font-size-caption); }
@@ -147,8 +160,30 @@
 
 <div class="ob">
   <header id="topo">
-    <p class="sub">Joinville, 2024–2025. Cruzamento das vítimas atendidas pelo Corpo de Bombeiros Voluntários de Joinville, dos atendimentos da Arteris Litoral Sul na BR-101 (km 0–80), dos atendimentos do Hospital Municipal São José (HMSJ) e das declarações de óbito por acidente de transporte (SIM, CID V01–V99).</p>
-    <p class="lead" id="resumo"><b data-draw="k_triplo" data-source="obitos">—</b> vítimas foram atendidas pelos Bombeiros, levadas ao HMSJ e morreram — <b data-draw="k_pct_triplo" data-source="obitos">—</b> dos <b data-draw="k_total2" data-source="obitos">—</b> óbitos registrados no SIM. Entre elas, a mediana entre a chegada ao hospital e o óbito foi de <b data-draw="k_mediana2" data-source="obitos">—</b> dias. Outras <b data-draw="k_local" data-source="obitos">—</b> vítimas com boletim dos Bombeiros morreram no próprio local do acidente. Na BR-101, a Arteris registrou <b data-draw="k_a_local" data-source="obitos">—</b> mortes no local, e <b data-draw="k_a_hmsj" data-source="obitos">—</b> vítimas que ela levou ao HMSJ morreram depois.</p>
+    <div class="fontes">
+      <span class="ctx">Joinville · 2024–2025 · cruzamento de 4 bases</span>
+      <span class="tag"><b>Bombeiros</b> CBVJ</span>
+      <span class="tag"><b>Arteris</b> BR-101, km 0–80</span>
+      <span class="tag"><b>HMSJ</b> Hospital Municipal São José</span>
+      <span class="tag"><b>SIM</b> declarações de óbito, CID V01–V99</span>
+    </div>
+    <div class="resumo" id="resumo">
+      <div class="rs hl">
+        <div class="rk">Bombeiros → HMSJ → óbito</div>
+        <div class="rv"><b data-draw="k_triplo" data-source="obitos">—</b> <span>vítimas</span></div>
+        <p>atendidas pelos Bombeiros, levadas ao HMSJ e que morreram: <b data-draw="k_pct_triplo" data-source="obitos">—</b> dos <b data-draw="k_total2" data-source="obitos">—</b> óbitos do SIM. Mediana de <b data-draw="k_mediana2" data-source="obitos">—</b> dias entre a chegada ao hospital e o óbito.</p>
+      </div>
+      <div class="rs">
+        <div class="rk">Óbito no local</div>
+        <div class="rv"><b data-draw="k_local" data-source="obitos">—</b> <span>vítimas</span></div>
+        <p>com boletim dos Bombeiros morreram no próprio local do acidente.</p>
+      </div>
+      <div class="rs">
+        <div class="rk">BR-101 (Arteris)</div>
+        <div class="rv"><b data-draw="k_a_local" data-source="obitos">—</b> <span>mortes no local</span></div>
+        <p>e <b data-draw="k_a_hmsj" data-source="obitos">—</b> vítimas levadas pela Arteris ao HMSJ morreram depois.</p>
+      </div>
+    </div>
   </header>
 
   <section class="card filtros" id="filtros" aria-label="Filtros">

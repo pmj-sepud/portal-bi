@@ -86,6 +86,12 @@
   .heat .c{aspect-ratio:1/1;border-radius:2px;background:var(--accent)}
   .heat .rl{display:flex;align-items:center}
   .heat .hl{text-align:center}
+  .cardhead{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
+  .seg{display:inline-flex;border:1px solid var(--line);border-radius:6px;overflow:hidden;flex:none}
+  .seg button{font:600 12.5px var(--f-body);background:var(--surface);color:var(--ink2);border:0;padding:6px 12px;cursor:pointer}
+  .seg button+button{border-left:1px solid var(--line)}
+  .seg button.on{background:var(--accent);color:#fff}
+  .seg button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
   .legend{display:flex;align-items:center;gap:8px;font-size:11.5px;color:var(--muted)}
   .legend .ramp{width:140px;height:8px;border-radius:2px;background:linear-gradient(90deg,color-mix(in srgb,var(--accent) 6%,var(--surface)),var(--accent))}
   .legend .sw{display:inline-block;width:10px;height:10px;border-radius:2px;background:var(--accent);vertical-align:-1px;margin-right:4px}
@@ -195,9 +201,10 @@
 
 <section class="grid">
   <div class="panel card wide">
-    <div><h3>Ocorrências por ano</h3><div class="q">O volume está crescendo? · ocorrências (boletins)</div></div>
+    <div class="cardhead"><div><h3 id="t-ano">Ocorrências por ano</h3><div class="q">O volume está crescendo? · ocorrências (boletins)</div></div>
+      <div class="seg" role="group" aria-label="Agrupar o gráfico por"><button type="button" class="on" data-modo="ano" aria-pressed="true">Por ano</button><button type="button" data-modo="mes" aria-pressed="false">Por mês</button></div></div>
     <div id="c-ano"></div>
-    <div class="legend"><span><span class="sw"></span>Ano completo</span><span><span class="sw part"></span>Ano parcial</span></div>
+    <div class="legend" id="lg-ano"><span><span class="sw"></span>Ano completo</span><span><span class="sw part"></span>Ano parcial</span></div>
     <p class="insight" id="i-ano"></p>
   </div>
   <div class="panel card wide">
@@ -372,6 +379,9 @@ function niceStep(x){if(x<=0)return 1;const p=Math.pow(10,Math.floor(Math.log10(
 const pill=(v)=>v===null?'':`<span class="pill ${v>0.5?'up':v<-0.5?'down':'flat'}">${v>0?'▲ +':v<0?'▼ ':''}${f1(v)}%</span>`;
 
 let sortK='oc',sortDir=-1;
+let anoModo='ano';
+document.querySelectorAll('.seg [data-modo]').forEach(b=>b.addEventListener('click',()=>{anoModo=b.dataset.modo;
+  document.querySelectorAll('.seg [data-modo]').forEach(x=>{const on=x===b;x.classList.toggle('on',on);x.setAttribute('aria-pressed',on);});render();}));
 function render(){
   readF();
   const idx=[];for(let i=0;i<N;i++)if(pass(i))idx.push(i);
@@ -428,7 +438,19 @@ function render(){
     `<div class="panel kpi"><span class="eyebrow">Vítimas em acidentes com moto</span><span class="v">${pct(moto,vit)}</span><span class="d">${fmt(moto)} vítimas · idade mediana ${med===null?'–':med+' anos'}</span></div>`
   ].join('');
 
-  // Ano
+  // Ano ou mês (seletor "Por ano | Por mês" no card)
+  if(anoModo==='mes'){
+    const fimMes=new Date(BASE+(MAXD+1)*DAY).getUTCDate()===1; // último mês da base está completo?
+    const longo=months.length>24;
+    const mItems=months.map(([y,m],i)=>{const v=byYM.get(y*100+m)||0,part=!fimMes&&y===LASTY&&m===LASTM;
+      return {l:longo?((i===0||months[i-1][0]!==y)?String(y):''):`${MES[m-1].toLowerCase()}/${String(y).slice(2)}`,v,part,tip:`<b>${MESL[m-1]} de ${y}${part?' (parcial)':''}</b><br>${fmt(v)} ocorrências`};});
+    vbars($('c-ano'),mItems,{h:230,labels:!longo,id:'a',every:longo?1:(months.length>12?2:1),aria:'Ocorrências por mês'});
+    $('t-ano').textContent='Ocorrências por mês';
+    $('lg-ano').innerHTML='<span><span class="sw"></span>Mês completo</span>'+(fimMes?'':'<span><span class="sw part"></span>Mês parcial</span>');
+    $('i-ano').innerHTML=months.length?`Média de <b>${f1(avg)}</b> ocorrências por mês na seleção (${fmt(months.length)} ${months.length===1?'mês':'meses'}). Maior: <b>${ml(mxM)}</b> (${mxM?fmt(mxM.v):'–'}); menor: <b>${ml(mnM)}</b> (${mnM?fmt(mnM.v):'–'}).`+(fimMes?'':` O último mês (${MESL[LASTM-1].toLowerCase()}/${LASTY}) ainda é parcial.`):'Nenhum mês na seleção.';
+  } else {
+  $('t-ano').textContent='Ocorrências por ano';
+  $('lg-ano').innerHTML='<span><span class="sw"></span>Ano completo</span><span><span class="sw part"></span>Ano parcial</span>';
   const yItems=YEARS.map(y=>({l:y===LASTY?`${y}*`:String(y),v:byYear.get(y),part:y===LASTY,tip:`<b>${y}${y===LASTY?` (jan–${MES[LASTM-1].toLowerCase()})`:''}</b><br>${fmt(byYear.get(y))} ocorrências`}));
   vbars($('c-ano'),yItems,{h:230,labels:true,id:'a',aria:'Ocorrências por ano'});
   {const full=YEARS.filter(y=>y<LASTY&&byYear.get(y)>0);let t='';
@@ -437,6 +459,8 @@ function render(){
    if(varV!==null)t+=`${varLab} (mesmos meses): <b>${(varV>0?'+':'')+f1(varV)}%</b>.`;
    if(!t)t='Seleção com um único ano: não há série para comparar.';
    $('i-ano').innerHTML=t+(byYear.get(LASTY)?` *${LASTY} vai só até ${MESL[LASTM-1].toLowerCase()}.`:'');}
+
+  }
 
   // Heatmap
   {let mx=0,pk=null;heat.forEach((r,d)=>r.forEach((v,h)=>{if(v>mx){mx=v;pk=[d,h];}}));

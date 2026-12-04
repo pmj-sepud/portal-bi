@@ -47,7 +47,8 @@
   .ms-pop[hidden]{display:none}
   .fl.right .ms-pop{left:auto;right:0}
   .ms-q{font:500 13px var(--f-body);color:var(--ink);background:var(--surface2);border:1px solid var(--line);border-radius:5px;padding:6px 8px;width:100%}
-  .ms-acts{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:2px 4px;font-weight:500;color:var(--muted)}
+  .ms-btns{display:flex;gap:12px}
+  .ms-acts{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;padding:2px 4px;font-weight:500;color:var(--muted)}
   .ms-acts button{font:600 12px var(--f-body);color:var(--accent);background:none;border:0;padding:2px 0;cursor:pointer}
   .ms-list{max-height:280px;overflow:auto;display:flex;flex-direction:column}
   .filters .ms-list label{display:flex;flex-direction:row;text-align:left;align-items:center;gap:8px;padding:5px 6px;border-radius:4px;font:500 13px var(--f-body);color:var(--ink);letter-spacing:0;cursor:pointer;white-space:normal}
@@ -282,17 +283,18 @@ function fill(el,opts,cfg={}){
   const st={el,opts,lab:new Map(opts.map(([v,l])=>[String(v),String(l)])),sel:new Set(),search:!!cfg.search,q:''};MS[el.id]=st;
   el.innerHTML=`<button type="button" class="ms-btn" aria-haspopup="true" aria-expanded="false" aria-labelledby="${el.id}-lb ${el.id}-tx"><span id="${el.id}-tx">Todos</span></button>`+
     `<div class="ms-pop" hidden>${st.search?'<input type="search" class="ms-q" placeholder="Buscar…" autocomplete="off" aria-label="Buscar">':''}`+
-    `<div class="ms-acts"><span class="ms-n"></span><button type="button" class="ms-clr">Limpar seleção</button></div><div class="ms-list" role="group"></div></div>`;
+    `<div class="ms-acts"><span class="ms-n"></span><span class="ms-btns"><button type="button" class="ms-all">Marcar todos</button><button type="button" class="ms-clr">Limpar seleção</button></span></div><div class="ms-list" role="group"></div></div>`;
   const btn=el.querySelector('.ms-btn'),pop=el.querySelector('.ms-pop');
   btn.addEventListener('click',()=>{const open=pop.hidden;closeMs();if(!open)return;pop.hidden=false;btn.setAttribute('aria-expanded','true');
     el.parentNode.classList.toggle('right',el.getBoundingClientRect().left+340>innerWidth);drawMs(st);(pop.querySelector('.ms-q')||pop.querySelector('.ms-list input'))?.focus();});
   pop.querySelector('.ms-clr').addEventListener('click',()=>{st.sel.clear();drawMs(st);render();});
+  pop.querySelector('.ms-all').addEventListener('click',()=>{const qn=semAc(st.q.trim());st.opts.forEach(([v,l])=>{if(!qn||semAc(l).includes(qn))st.sel.add(String(v));});drawMs(st);render();});
   const q=pop.querySelector('.ms-q');if(q)q.addEventListener('input',()=>{st.q=q.value;drawMs(st);});
   pop.querySelector('.ms-list').addEventListener('change',e=>{const v=e.target.value;if(e.target.checked)st.sel.add(v);else st.sel.delete(v);drawMs(st,true);render();});
 }
 function drawMs(st,soContador){
   const pop=st.el.querySelector('.ms-pop');
-  pop.querySelector('.ms-n').textContent=st.sel.size?`${st.sel.size} selecionado(s)`:'Nenhum marcado = Todos';
+  pop.querySelector('.ms-n').textContent=st.sel.size===st.opts.length?'Todos marcados':st.sel.size?`${st.sel.size} selecionado(s)`:'Nenhum marcado = Todos';
   if(soContador||pop.hidden)return;
   let list=st.opts,extra=0;const LIM=150;
   if(st.search){const qn=semAc(st.q.trim());
@@ -303,9 +305,10 @@ function drawMs(st,soContador){
 }
 function closeMs(){for(const st of Object.values(MS)){const p=st.el.querySelector('.ms-pop');if(!p.hidden){p.hidden=true;st.el.querySelector('.ms-btn').setAttribute('aria-expanded','false');}}}
 function syncMs(st){const b=st.el.querySelector('.ms-btn'),n=st.sel.size;
-  $(st.el.id+'-tx').textContent=n===0?'Todos':n===1?st.lab.get([...st.sel][0]):`${n} selecionados`;
-  b.classList.toggle('on',n>0);b.title=n?[...st.sel].map(v=>st.lab.get(v)).join(', '):'';}
-const msVals=id=>{const s=MS[id].sel;return s.size?new Set([...s].map(v=>v==='any'?v:+v)):null;};
+  const tudo=n===st.opts.length;
+  $(st.el.id+'-tx').textContent=n===0||tudo?'Todos':n===1?st.lab.get([...st.sel][0]):`${n} selecionados`;
+  b.classList.toggle('on',n>0&&!tudo);b.title=n?[...st.sel].map(v=>st.lab.get(v)).join(', '):'';}
+const msVals=id=>{const s=MS[id].sel;return s.size&&s.size<MS[id].opts.length?new Set([...s].map(v=>v==='any'?v:+v)):null;};
 document.addEventListener('click',e=>{if(!e.target.closest('.ms'))closeMs();});
 document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;const o=Object.values(MS).find(st=>!st.el.querySelector('.ms-pop').hidden);if(o){closeMs();o.el.querySelector('.ms-btn').focus();}});
 fill($('f-ano'),YEARS.map(y=>[y,y===LASTY?`${y} (até ${MES[LASTM-1].toLowerCase()})`:y]));
@@ -405,7 +408,7 @@ function render(){
   }
   const vit=idx.length;
   // resumo filtros
-  const act=[];const lab=(id,n)=>{const st=MS[id];if(!st.sel.size)return;const ls=st.opts.filter(([v])=>st.sel.has(String(v))).map(o=>o[1]);act.push(n+': '+(ls.length>4?ls.slice(0,3).join(', ')+` e mais ${ls.length-3}`:ls.join(', ')))};
+  const act=[];const lab=(id,n)=>{const st=MS[id];if(!st.sel.size||st.sel.size===st.opts.length)return;const ls=st.opts.filter(([v])=>st.sel.has(String(v))).map(o=>o[1]);act.push(n+': '+(ls.length>4?ls.slice(0,3).join(', ')+` e mais ${ls.length-3}`:ls.join(', ')))};
   lab('f-ano','Ano');lab('f-mes','Mês');lab('f-dow','Dia');lab('f-per','Período');lab('f-rua','Rua');lab('f-tipo','Tipo');lab('f-bike','Elétricos');lab('f-sexo','Sexo');lab('f-dest','Destino');
   if(F.d0!==null||F.d1!==null)act.push('Data: '+($('f-d0').value?$('f-d0').value.split('-').reverse().join('/'):'início')+' a '+($('f-d1').value?$('f-d1').value.split('-').reverse().join('/'):'fim'));
   $('fsum').innerHTML=act.length?`<b>${act.length} filtro(s) ativo(s):</b> ${act.join(' · ')}`:'Sem filtros: base completa, jan/2016 a nov/2026.';

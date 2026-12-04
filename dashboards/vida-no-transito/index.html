@@ -110,6 +110,10 @@
 .ob .fontes .ctx { color:var(--color-fg-muted); font-size:var(--cds-font-size-caption); margin-right:var(--cds-gap-xs); }
 .ob .fontes .tag { font-size:var(--cds-font-size-caption); color:var(--color-fg-muted); background:var(--color-panel); border:1px solid var(--color-border-line); border-radius:999px; padding:3px 10px; white-space:nowrap; }
 .ob .fontes .tag b { color:var(--color-fg); font-weight:600; margin-right:4px; }
+.ob .fontes button.tag { font-family:inherit; cursor:pointer; }
+.ob .fontes button.tag:hover { border-color:var(--color-fg-muted); }
+.ob .fontes button.tag.on { border-color:var(--cds-chart-status-critical); background:color-mix(in srgb,var(--cds-chart-status-critical) 10%,var(--color-panel)); }
+.ob .fontes button.tag:focus-visible { outline:2px solid var(--cds-chart-status-critical); outline-offset:2px; }
 .ob .resumo { display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:var(--cds-gap-md); margin:var(--cds-gap-md) 0 0; }
 .ob .resumo .rs { background:var(--color-panel); border:1px solid var(--color-border-line); border-left:4px solid var(--color-border-line); border-radius:var(--cds-radius); padding:var(--cds-gap-md); }
 .ob .resumo .rs.hl { border-left-color:var(--cds-chart-status-critical); }
@@ -160,12 +164,12 @@
 
 <div class="ob">
   <header id="topo">
-    <div class="fontes">
-      <span class="ctx">Joinville · 2024–2025 · cruzamento de 4 bases</span>
-      <span class="tag"><b>Bombeiros</b> CBVJ</span>
-      <span class="tag"><b>Arteris</b></span>
-      <span class="tag"><b>HMSJ</b> Hospital Municipal São José</span>
-      <span class="tag"><b>SIM</b> Sistema de Informações sobre Mortalidade</span>
+    <div class="fontes" data-draw="f_basetags" data-source="obitos">
+      <span class="ctx">Joinville · 2024–2025 · cruzamento de 4 bases · clique numa base para filtrar</span>
+      <button type="button" class="tag" data-base="B" title="Mostrar só os óbitos com boletim dos Bombeiros"><b>Bombeiros</b> CBVJ</button>
+      <button type="button" class="tag" data-base="A" title="Mostrar só os óbitos com registro da Arteris"><b>Arteris</b></button>
+      <button type="button" class="tag" data-base="H" title="Mostrar só os óbitos com atendimento no HMSJ"><b>HMSJ</b> Hospital Municipal São José</button>
+      <button type="button" class="tag" data-base="" title="Mostrar todos os óbitos (todos estão no SIM)"><b>SIM</b> Sistema de Informações sobre Mortalidade</button>
     </div>
     <div class="resumo" id="resumo">
       <div class="rs hl">
@@ -188,6 +192,7 @@
 
   <section class="card filtros" id="filtros" aria-label="Filtros">
     <div class="fgrid">
+      <label>Base de dados<select class="dash-select" data-draw="f_base" data-source="obitos" aria-label="Base de dados"></select></label>
       <label>Ano do óbito<select class="dash-select" data-draw="f_ano" data-source="obitos" aria-label="Ano do óbito"></select></label>
       <label>Condição da vítima<select class="dash-select" data-draw="f_grupo" data-source="obitos" aria-label="Condição da vítima"></select></label>
       <label>Faixa etária<select class="dash-select" data-draw="f_faixa" data-source="obitos" aria-label="Faixa etária"></select></label>
@@ -391,13 +396,14 @@ window.obHBar = (el, rows, labelKey, series, tipFn, onClick) => {
 window.OB_FLUXOS = ['Bombeiros → HMSJ → Óbito', 'Arteris (BR-101) → HMSJ → Óbito', 'HMSJ → Óbito (sem boletim dos Bombeiros)', 'Bombeiros → Óbito no local', 'Arteris (BR-101) → Óbito no local', 'Bombeiros → Óbito (sem registro no HMSJ)', 'Somente SIM'];
 window.OB_FAIXAS = ['0–17', '18–29', '30–39', '40–49', '50–59', '60+', 'Ignorada'];
 window.OB_FILTROS = { ano: 'ano', grupo: 'grupo_vitima', faixa: 'faixa_etaria', local: 'local_obito', fluxo: 'fluxo' };
-window.obP = () => { const p = dash.params() || {}; const o = {}; for (const k in OB_FILTROS) o[k] = p[k] == null ? '' : String(p[k]); return o; };
+window.OB_BASES = { B: ['Bombeiros', 'tem_B'], A: ['Arteris', 'tem_A'], H: ['HMSJ', 'tem_H'] };
+window.obP = () => { const p = dash.params() || {}; const o = {}; for (const k in OB_FILTROS) o[k] = p[k] == null ? '' : String(p[k]); o.base = OB_BASES[p.base] ? String(p.base) : ''; return o; };
 // linhas de óbitos com todos os filtros, menos os nomes em `exceto`
 window.obF = (...exceto) => {
   const o = dash.data('obitos');
   if (o.status !== 'ok') return null;
   const p = obP();
-  return o.data.filter(r => Object.entries(OB_FILTROS).every(([k, col]) => exceto.includes(k) || !p[k] || String(r[col]) === p[k]));
+  return o.data.filter(r => Object.entries(OB_FILTROS).every(([k, col]) => exceto.includes(k) || !p[k] || String(r[col]) === p[k]) && (exceto.includes('base') || !p.base || r[OB_BASES[p.base][1]]));
 };
 window.obToggle = (k, v) => { const p = obP(); dash.setParams({ [k]: p[k] === String(v) ? null : String(v) }); };
 
@@ -419,6 +425,20 @@ for (const [name, [k, todos, opts]] of Object.entries(filtroOpcoes)) {
     sel.onchange = () => dash.setParams({ [k]: sel.value || null });
   });
 }
+dash.draw('f_base', (sel) => {
+  const v = obP().base;
+  sel.replaceChildren(new Option('Todas (SIM)', ''), ...Object.entries(OB_BASES).map(([k, [n]]) => new Option(n, k)));
+  sel.value = v;
+  sel.onchange = () => dash.setParams({ base: sel.value || null });
+});
+dash.draw('f_basetags', (box) => {
+  const v = obP().base;
+  box.querySelectorAll('button.tag').forEach(b => {
+    b.classList.toggle('on', b.dataset.base !== '' ? b.dataset.base === v : false);
+    b.setAttribute('aria-pressed', b.dataset.base !== '' && b.dataset.base === v ? 'true' : 'false');
+    b.onclick = () => dash.setParams({ base: b.dataset.base && b.dataset.base !== v ? b.dataset.base : null });
+  });
+});
 dash.draw('f_n', (el) => { const r = obF(); el.textContent = r ? r.length.toLocaleString('pt-BR') : '—'; });
 dash.draw('f_n2', (el) => { const r = obF('fluxo'); el.textContent = r ? r.length.toLocaleString('pt-BR') : '—'; });
 dash.draw('f_tot', (el) => { const o = dash.data('obitos'); el.textContent = o.status === 'ok' ? o.data.length.toLocaleString('pt-BR') : '—'; });

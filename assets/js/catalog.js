@@ -134,7 +134,7 @@ window.PORTAL_META = {
   versao: "2.1.0",
   publicacao: "GitHub Pages",
   url: "https://pmj-sepud.github.io/portal-bi/",
-  ultimaAtualizacao: "2026-12-07T08:59",
+  ultimaAtualizacao: "2026-12-07T11:38",
   auditoria: "100% aprovada",
   framework: 1,
   designSystem: 1,

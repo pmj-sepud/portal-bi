@@ -39,6 +39,7 @@
   .card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px;min-width:0}
   .kl{font-size:12px;color:var(--muted);margin:0}
   .kv{font-family:Georgia,serif;font-size:30px;margin:6px 0 2px;font-variant-numeric:tabular-nums}
+  .kv.kt{font-size:21px;line-height:1.2;margin:10px 0 4px;overflow-wrap:anywhere}
   .ks{font-size:12px;color:var(--muted);margin:0}
   h2{font-size:16px;font-weight:600;margin:0 0 4px}
   .note{font-size:12px;color:var(--muted);margin:0 0 10px;line-height:1.45}
@@ -142,6 +143,7 @@
     <div class="card"><p class="kl">Colisão com carro</p><div class="kv" id="k-car">—</div><p class="ks">das vítimas</p></div>
     <div class="card"><p class="kl">Em rua com estrutura cicloviária</p><div class="kv" id="k-rede">—</div><p class="ks">das vítimas, pelo nome da rua</p></div>
     <div class="card"><p class="kl">Idade mediana</p><div class="kv" id="k-ida">—</div><p class="ks">anos, onde informada</p></div>
+    <div class="card"><p class="kl">Bairro com mais vítimas</p><div class="kv kt" id="k-bai">—</div><p class="ks" id="k-bai-n">—</p></div>
   </section>
 
   <section class="card">
@@ -420,6 +422,7 @@ function render() {
   const topB = [...countBy(rows, r => r.bairro).entries()].sort((a, b) => b[1] - a[1])[0];
   const set = (id, v) => document.getElementById(id).textContent = v;
   set('k-vit', nf.format(n)); set('k-oco', nf.format(oco)); set('k-car', pc + '%'); set('k-rede', pr + '%'); set('k-ida', ida == null ? '—' : nf1.format(ida));
+  set('k-bai', topB ? topB[0] : '—'); set('k-bai-n', topB ? nf.format(topB[1]) + (topB[1] === 1 ? ' vítima' : ' vítimas') + ' (' + Math.round(100 * topB[1] / n) + '% do total)' : 'sem vítimas no filtro');
   set('l-vit', nf.format(n)); set('l-oco', nf.format(oco)); set('l-car', pc + '%'); set('l-bai', topB ? topB[0] : '—');
   set('l-per', '');
   Object.values(MS).forEach(m => m.sync());

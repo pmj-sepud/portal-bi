@@ -44,6 +44,8 @@
   h2{font-size:16px;font-weight:600;margin:0 0 4px}
   .note{font-size:12px;color:var(--muted);margin:0 0 10px;line-height:1.45}
   #map{height:min(78vh,720px);min-height:440px;border-radius:8px;border:1px solid var(--line)}
+  .leaflet-relevo-pane svg{filter:drop-shadow(0 6px 8px rgba(0,0,0,.55)) drop-shadow(0 1px 2px rgba(0,0,0,.35))}
+  .maptools button{font:inherit;font-size:12px;padding:4px 10px;border:1px solid #c9c4b8;border-radius:6px;background:#fff;color:#1f1e1c;cursor:pointer}
   .maptools{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;font-size:12px;color:var(--muted);margin-bottom:10px}
   .maptools label{display:inline-flex;gap:6px;align-items:center}
   .legend{background:rgba(255,255,255,.92);padding:8px 10px;border-radius:6px;font-size:12px;line-height:1.7;box-shadow:0 1px 4px rgba(0,0,0,.2)}
@@ -148,12 +150,13 @@
 
   <section class="card">
     <h2>Mapa: vítimas por bairro sobre a rede cicloviária</h2>
-    <p class="note">Círculos proporcionais ao número de vítimas no bairro, no centro de cada bairro. Bairros e ruas pelo cadastro oficial da SEPUR (08/12/2026). Clique num círculo ou num bairro para destacá-lo no mapa (clique de novo para limpar); para filtrar o painel inteiro por bairro, use o filtro Bairro no topo. Passe o mouse sobre as linhas para ver a rua.</p>
+    <p class="note">Círculos proporcionais ao número de vítimas no bairro, no centro de cada bairro. Bairros e ruas pelo cadastro oficial da SEPUR (08/12/2026). Clique num círculo ou num bairro para destacá-lo: o mapa passa a mostrar só aquele bairro (clique de novo ou em “Ver toda a cidade” para voltar). Para filtrar o painel inteiro por bairro, use o filtro Bairro no topo. Passe o mouse sobre as linhas para ver a rua.</p>
     <div class="maptools">
       <label><input type="checkbox" id="t-rede" checked> Rede cicloviária</label>
       <label><input type="checkbox" id="t-hl" checked> Destacar ruas com vítimas</label>
       <label><input type="checkbox" id="t-bub" checked> Círculos por bairro</label>
       <label><input type="checkbox" id="t-bai" checked> Limites dos bairros</label>
+      <button type="button" id="t-limpaB" hidden>Ver toda a cidade</button>
     </div>
     <div id="map"></div>
     <p class="note" id="semPos" style="margin-top:8px"></p>
@@ -295,27 +298,57 @@ const baiLayer = L.layerGroup().addTo(map);
 const kB = s => String(s).normalize('NFD').replace(/[̀-ͯ]/g, '').toUpperCase().trim();
 const polyB = new Map(); let selB = null;
 const ESTILO_B = {color: '#8c8a2e', weight: 1.6, opacity: 0.9, fill: true, fillOpacity: 0};
-function destacaBairro() {
-  const alvo = new Set(S.bairro); if (selB) alvo.add(selB);
-  polyB.forEach((pl, k) => pl.setStyle(!alvo.size ? ESTILO_B : alvo.has(k)
-    ? {color: '#5f5d10', weight: 4, opacity: 1, fill: true, fillColor: '#c2410c', fillOpacity: 0.12}
-    : {color: '#8c8a2e', weight: 1, opacity: 0.35, fill: true, fillOpacity: 0}));
+// "alto relevo": máscara escura fora do bairro + contorno com sombra projetada
+map.createPane('mascara'); map.getPane('mascara').style.zIndex = 405; map.getPane('mascara').style.pointerEvents = 'none';
+map.createPane('relevo'); map.getPane('relevo').style.zIndex = 410; map.getPane('relevo').style.pointerEvents = 'none';
+const relevoR = L.svg({pane: 'relevo'}), mascaraR = L.svg({pane: 'mascara'});
+const realce = L.layerGroup().addTo(map);
+const MUNDO = [[-85, -180], [-85, 180], [85, 180], [85, -180]];
+const alvoBairros = () => { const a = new Set(S.bairro); if (selB) a.add(selB); return a; };
+function aneisDe(alvo) { const out = []; alvo.forEach(k => { const pl = polyB.get(k); if (pl) out.push(...pl.getLatLngs().map(r => Array.isArray(r[0]) ? r[0] : r)); }); return out; }
+function dentroDe(aneis, lat, lon) {
+  if (!aneis.length) return true;
+  let c = false;
+  for (const r of aneis) for (let i = 0, j = r.length - 1; i < r.length; j = i++) {
+    const yi = r[i].lat, xi = r[i].lng, yj = r[j].lat, xj = r[j].lng;
+    if ((yi > lat) !== (yj > lat) && lon < (xj - xi) * (lat - yi) / (yj - yi) + xi) c = !c;
+  }
+  return c;
 }
-function clicaBairro(k) { selB = selB === k ? null : k; render(); }
+function destacaBairro() {
+  const alvo = alvoBairros();
+  const bt = document.getElementById('t-limpaB'); if (bt) bt.hidden = !alvo.size;
+  polyB.forEach((pl, k) => pl.setStyle(!alvo.size || alvo.has(k) ? ESTILO_B : {color: '#8c8a2e', weight: 1, opacity: 0.25, fill: true, fillOpacity: 0}));
+  realce.clearLayers();
+  if (!alvo.size) return;
+  const aneis = [];
+  alvo.forEach(k => { const pl = polyB.get(k); if (pl) aneis.push(...pl.getLatLngs().map(r => Array.isArray(r[0]) ? r[0] : r)); });
+  if (!aneis.length) return;
+  L.polygon([MUNDO, ...aneis], {renderer: mascaraR, stroke: false, fillColor: '#1c2430', fillOpacity: 0.45, fillRule: 'evenodd', interactive: false}).addTo(realce);
+  L.polygon(aneis, {renderer: relevoR, color: '#ffffff', weight: 7, opacity: 0.95, fill: false, interactive: false}).addTo(realce);
+  L.polygon(aneis, {renderer: relevoR, color: '#5f5d10', weight: 3, opacity: 1, fill: true, fillColor: '#ffffff', fillOpacity: 0.06, interactive: false}).addTo(realce);
+}
+document.getElementById('t-limpaB').onclick = () => { selB = null; render(); map.flyToBounds(redeBounds, {padding: [10, 10], duration: 0.6}); };
+function clicaBairro(k) {
+  selB = selB === k ? null : k; render();
+  if (selB && polyB.get(selB)) map.flyToBounds(polyB.get(selB).getBounds(), {padding: [40, 40], maxZoom: 15, duration: 0.6});
+}
 BAIRROS.forEach(b => { const k = kB(b.n);
   const pl = L.polygon(b.c.map(r => r.map(([x, y]) => [y, x])), ESTILO_B)
     .bindTooltip(`<b>${esc(b.n)}</b>`, {sticky: true}).on('click', () => clicaBairro(k)).addTo(baiLayer);
   polyB.set(k, pl); });
 
 const redeLayer = L.layerGroup().addTo(map);
+const redeLinhas = [];
 const redeBounds = L.latLngBounds([]);
 REDE.forEach(r => {
   const ll = r.coords.map(([x, y]) => [y, x]);
   ll.forEach(p => redeBounds.extend(p));
   const ci = Math.max(0, CATS.indexOf(r.categoria));
-  L.polyline(ll, {color: CAT_COLORS[ci], weight: 2.5, opacity: 0.85})
+  const pl = L.polyline(ll, {color: CAT_COLORS[ci], weight: 2.5, opacity: 0.85})
     .bindTooltip(`<b>${esc(r.nome)}</b><br>${esc(r.categoria)} · ${nf.format(Math.round(r.extensao_m))} m`, {sticky: true})
     .addTo(redeLayer);
+  redeLinhas.push({pl, m: ll[Math.floor(ll.length / 2)]});
 });
 map.fitBounds(redeBounds, {padding: [10, 10]});
 setTimeout(() => { map.invalidateSize(); map.fitBounds(redeBounds, {padding: [10, 10]}); }, 200);
@@ -341,12 +374,17 @@ tBai.onchange = () => { if (tBai.checked) { baiLayer.addTo(map); baiLayer.eachLa
 function desenhaMapa(rows, rowsSemBairro) {
   // ruas destacadas (usa o filtro completo, incluindo bairro)
   hlLayer.clearLayers();
-  const porRua = countBy(rows, r => r.chave_rua);
+  const alvo = alvoBairros(), aneis = aneisDe(alvo), dentro = (lat, lon) => dentroDe(aneis, lat, lon);
+  const porRua = countBy(alvo.size ? rows.filter(r => alvo.has(r.chave_bairro)) : rows, r => r.chave_rua);
+  // rede cicloviária: com bairro selecionado, só os trechos dentro dele
+  redeLayer.clearLayers(); redeLinhas.forEach(o => { if (dentro(o.m[0], o.m[1])) o.pl.addTo(redeLayer); });
   // eixo oficial do logradouro (SEPUR, 08/12/2026) para cada rua com vítimas
   RUAS.forEach(r => {
     const n = porRua.get(r.k); if (!n) return;
     const cats = ruaCats.get(r.k);
-    L.polyline(r.c.map(l => l.map(([x, y]) => [y, x])), {color: RED, weight: 3.5, opacity: 0.8})
+    const linhas = r.c.map(l => l.map(([x, y]) => [y, x])).filter(l => { const m = l[Math.floor(l.length / 2)]; return dentro(m[0], m[1]); });
+    if (!linhas.length) return;
+    L.polyline(linhas, {color: RED, weight: 3.5, opacity: 0.8})
       .bindTooltip(`<b>${esc(r.n)}</b><br>${nf.format(n)} ${n === 1 ? 'vítima' : 'vítimas'} nesta rua<br>${cats ? 'Estrutura cicloviária: ' + esc([...cats].join(', ')) : 'Sem estrutura cicloviária'}`, {sticky: true})
       .addTo(hlLayer);
   });
@@ -358,6 +396,7 @@ function desenhaMapa(rows, rowsSemBairro) {
   porB.forEach(([k, n], i) => {
     const p = posB.get(k);
     if (!p) { fora.push(`${nomeB.get(k)} (${n})`); return; }
+    if (alvo.size && !alvo.has(k)) return;   // com bairro selecionado, os demais somem do mapa
     const sel = S.bairro.has(k) || selB === k;
     const c = L.circleMarker([p.lat, p.lon], {radius: 5 + 25 * Math.sqrt(n / max), color: RED, weight: sel ? 3 : 1.5, fillColor: RED, fillOpacity: sel ? 0.6 : 0.35})
       .bindTooltip(`<b>${esc(nomeB.get(k))}</b><br>${nf.format(n)} vítimas<br><span style="color:#777">Clique para destacar o bairro no mapa</span>`)

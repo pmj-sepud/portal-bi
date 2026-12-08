@@ -93,6 +93,16 @@ window.PORTAL_CATALOG = {
       paineis: [{ nome: "Óbitos no Trânsito (Fontes: Bombeiros, Arteris, HMSJ e SIM)", registros: 253, atualizacao: "2026-12-04" }]
     },
     {
+      id: "micromobilidade", nome: "Acidentes bikes e patinetes elétricos", cor: "#c2410c",
+      grupo: "Segurança", versao: "v1.0", responsavel: "UMO — Unidade de Mobilidade",
+      fonte: "CBVJ — Corpo de Bombeiros Voluntários", tags: ["trânsito", "micromobilidade", "bicicleta elétrica", "patinete"],
+      descricao: "Vítimas de acidentes com bicicleta elétrica e patinete atendidas pelos Bombeiros (CBVJ), jun/2023 a nov/2026: bairros, ruas, contraparte, horário, perfil das vítimas e rede cicloviária.",
+      href: "dashboards/micromobilidade/", bases: 1, atualizacao: "2026-12-08",
+      keywords: ["micromobilidade", "bicicleta eletrica", "bike eletrica", "patinete", "patinete eletrico", "acidentes", "bombeiros", "cbvj", "ciclovia"],
+      icone: '<circle cx="5.5" cy="17" r="3.5"/><circle cx="18.5" cy="17" r="3.5"/><path d="M5.5 17l4-8h6l3 8M9.5 9L8 6H6M15.5 9l-3 8"/>',
+      paineis: [{ nome: "Acidentes bikes e patinetes elétricos", registros: 255, atualizacao: "2026-12-08" }]
+    },
+    {
       id: "rede-cicloviaria", nome: "Rede Cicloviária de Joinville", cor: "#2f7d5b",
       grupo: "Mobilidade", versao: "v1.0", responsavel: "Secretaria de Pesquisa e Planejamento Urbano – SEPUR",
       fonte: "PLANMOB, Cidade em Dados, Detran e UPD-Geo", tags: ["bicicleta", "ciclovia", "mobilidade ativa"],
@@ -134,7 +144,7 @@ window.PORTAL_META = {
   versao: "2.1.0",
   publicacao: "GitHub Pages",
   url: "https://pmj-sepud.github.io/portal-bi/",
-  ultimaAtualizacao: "2026-12-08T13:50",
+  ultimaAtualizacao: "2026-12-08T14:24",
   auditoria: "100% aprovada",
   framework: 1,
   designSystem: 1,

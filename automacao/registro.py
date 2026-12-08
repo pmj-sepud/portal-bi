@@ -202,6 +202,21 @@ REGISTRO: dict[str, dict] = {
                  "'... nome.html' (contem nomes - LGPD). O antigo gerar_dashboard_vida_transito.py "
                  "(painel 'Obitos confirmados nas 3 bases' 2025) nao e mais usado."),
     },
+    "micromobilidade": {
+        "titulo": "Acidentes bikes e patinetes elétricos",
+        "tipo": "manual",                      # republica o HTML pronto da pasta (dados embutidos nele)
+        "pasta": "Acidentes patinetes e bikes eletricas",
+        "html_gerado": "Dashboard_Micromobilidade_Joinville.html",
+        "portal": "dashboards/micromobilidade/index.html",
+        "profundidade": "../../",
+        "categoria": "micromobilidade",
+        "painel": "Acidentes bikes e patinetes elétricos",
+        "url": "dashboards/micromobilidade/",
+        "nota": ("Desde 08/12/2026 o Portal publica o 'Dashboard_Micromobilidade_Joinville.html' "
+                 "(vitimas de acidentes com bicicleta eletrica e patinete atendidas pelos Bombeiros, "
+                 "jun/2023 em diante; dados embutidos, sem nomes). Nao possui gerador automatico: "
+                 "substitua esse HTML na pasta e rode este BAT para republicar."),
+    },
     "intraempreendedorismo": {
         "titulo": "MVP SEPUR Programa de Intraempreendedorismo",
         "tipo": "manual",

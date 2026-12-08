@@ -148,7 +148,7 @@
 
   <section class="card">
     <h2>Mapa: vítimas por bairro sobre a rede cicloviária</h2>
-    <p class="note">Círculos proporcionais ao número de vítimas no bairro, no centro de cada bairro. Bairros e ruas pelo cadastro oficial da SEPUR (08/12/2026). Clique num círculo para filtrar o painel por aquele bairro. Passe o mouse sobre as linhas para ver a rua.</p>
+    <p class="note">Círculos proporcionais ao número de vítimas no bairro, no centro de cada bairro. Bairros e ruas pelo cadastro oficial da SEPUR (08/12/2026). Clique num círculo ou num bairro para destacá-lo no mapa (clique de novo para limpar); para filtrar o painel inteiro por bairro, use o filtro Bairro no topo. Passe o mouse sobre as linhas para ver a rua.</p>
     <div class="maptools">
       <label><input type="checkbox" id="t-rede" checked> Rede cicloviária</label>
       <label><input type="checkbox" id="t-hl" checked> Destacar ruas com vítimas</label>
@@ -291,8 +291,21 @@ const map = L.map('map', {preferCanvas: true, zoomSnap: 0.25}).setView([-26.29, 
 L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {maxZoom: 19, attribution: '&copy; colaboradores do <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> · Bairros e logradouros: SEPUR (08/12/2026)'}).addTo(map);
 // limites oficiais dos bairros (SIMGeo / SEPUR)
 const baiLayer = L.layerGroup().addTo(map);
-BAIRROS.forEach(b => L.polygon(b.c.map(r => r.map(([x, y]) => [y, x])), {color: '#8c8a2e', weight: 1.6, opacity: 0.9, fill: true, fillOpacity: 0, dashArray: null})
-  .bindTooltip(`<b>${esc(b.n)}</b>`, {sticky: true}).addTo(baiLayer));
+// destaque de bairro no mapa (só visual: não filtra o painel)
+const kB = s => String(s).normalize('NFD').replace(/[̀-ͯ]/g, '').toUpperCase().trim();
+const polyB = new Map(); let selB = null;
+const ESTILO_B = {color: '#8c8a2e', weight: 1.6, opacity: 0.9, fill: true, fillOpacity: 0};
+function destacaBairro() {
+  const alvo = new Set(S.bairro); if (selB) alvo.add(selB);
+  polyB.forEach((pl, k) => pl.setStyle(!alvo.size ? ESTILO_B : alvo.has(k)
+    ? {color: '#5f5d10', weight: 4, opacity: 1, fill: true, fillColor: '#c2410c', fillOpacity: 0.12}
+    : {color: '#8c8a2e', weight: 1, opacity: 0.35, fill: true, fillOpacity: 0}));
+}
+function clicaBairro(k) { selB = selB === k ? null : k; render(); }
+BAIRROS.forEach(b => { const k = kB(b.n);
+  const pl = L.polygon(b.c.map(r => r.map(([x, y]) => [y, x])), ESTILO_B)
+    .bindTooltip(`<b>${esc(b.n)}</b>`, {sticky: true}).on('click', () => clicaBairro(k)).addTo(baiLayer);
+  polyB.set(k, pl); });
 
 const redeLayer = L.layerGroup().addTo(map);
 const redeBounds = L.latLngBounds([]);
@@ -345,15 +358,16 @@ function desenhaMapa(rows, rowsSemBairro) {
   porB.forEach(([k, n], i) => {
     const p = posB.get(k);
     if (!p) { fora.push(`${nomeB.get(k)} (${n})`); return; }
-    const sel = S.bairro.has(k);
+    const sel = S.bairro.has(k) || selB === k;
     const c = L.circleMarker([p.lat, p.lon], {radius: 5 + 25 * Math.sqrt(n / max), color: RED, weight: sel ? 3 : 1.5, fillColor: RED, fillOpacity: sel ? 0.6 : 0.35})
-      .bindTooltip(`<b>${esc(nomeB.get(k))}</b><br>${nf.format(n)} vítimas<br><span style="color:#777">Clique para filtrar</span>`)
-      .on('click', () => { toggle('bairro', k); render(); })
+      .bindTooltip(`<b>${esc(nomeB.get(k))}</b><br>${nf.format(n)} vítimas<br><span style="color:#777">Clique para destacar o bairro no mapa</span>`)
+      .on('click', () => clicaBairro(k))
       .addTo(bubLayer);
     if (i < 10) L.marker([p.lat, p.lon], {opacity: 0, interactive: false, keyboard: false})
       .bindTooltip(`${esc(nomeB.get(k))} ${n}`, {permanent: true, direction: 'top', className: 'lbl', offset: [0, -(5 + 25 * Math.sqrt(n / max))]})
       .addTo(bubLayer);
   });
+  destacaBairro();
   document.getElementById('semPos').textContent = fora.length ? 'Fora do mapa por falta de posição: ' + fora.join(', ') + '.' : '';
 }
 

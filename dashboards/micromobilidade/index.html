@@ -297,6 +297,8 @@ const baiLayer = L.layerGroup().addTo(map);
 // destaque de bairro no mapa (só visual: não filtra o painel)
 const kB = s => String(s).normalize('NFD').replace(/[̀-ͯ]/g, '').toUpperCase().trim();
 const polyB = new Map(); let selB = null;
+const nomeOficial = new Map(BAIRROS.map(b => [kB(b.n), b.n]));
+const nomeOf = k => nomeOficial.get(k) || nomeB.get(k) || k;
 const ESTILO_B = {color: '#8c8a2e', weight: 1.6, opacity: 0.9, fill: true, fillOpacity: 0};
 // "alto relevo": máscara escura fora do bairro + contorno com sombra projetada
 map.createPane('mascara'); map.getPane('mascara').style.zIndex = 405; map.getPane('mascara').style.pointerEvents = 'none';
@@ -399,11 +401,11 @@ function desenhaMapa(rows, rowsSemBairro) {
     if (alvo.size && !alvo.has(k)) return;   // com bairro selecionado, os demais somem do mapa
     const sel = S.bairro.has(k) || selB === k;
     const c = L.circleMarker([p.lat, p.lon], {radius: 5 + 25 * Math.sqrt(n / max), color: RED, weight: sel ? 3 : 1.5, fillColor: RED, fillOpacity: sel ? 0.6 : 0.35})
-      .bindTooltip(`<b>${esc(nomeB.get(k))}</b><br>${nf.format(n)} vítimas<br><span style="color:#777">Clique para destacar o bairro no mapa</span>`)
+      .bindTooltip(`<b>${esc(nomeOf(k))}</b><br>${nf.format(n)} vítimas<br><span style="color:#777">Clique para destacar o bairro no mapa</span>`)
       .on('click', () => clicaBairro(k))
       .addTo(bubLayer);
     if (i < 10) L.marker([p.lat, p.lon], {opacity: 0, interactive: false, keyboard: false})
-      .bindTooltip(`${esc(nomeB.get(k))} ${n}`, {permanent: true, direction: 'top', className: 'lbl', offset: [0, -(5 + 25 * Math.sqrt(n / max))]})
+      .bindTooltip(`${esc(nomeOf(k))}`, {permanent: true, direction: 'top', className: 'lbl', offset: [0, -(5 + 25 * Math.sqrt(n / max))]})
       .addTo(bubLayer);
   });
   destacaBairro();

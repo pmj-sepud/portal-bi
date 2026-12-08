@@ -176,7 +176,7 @@
       <div class="chart"><canvas id="c-dow"></canvas></div></section>
     <section class="card"><h2>Faixa etária e sexo</h2><p class="note">Vítimas por faixa de idade</p>
       <div class="chart"><canvas id="c-ida"></canvas></div></section>
-    <section class="card"><h2>Rede cicloviária por tipo</h2><p class="note">Extensão em km no arquivo Rede_Ciclo_08.1_12_26 (não muda com os filtros)</p>
+    <section class="card"><h2>Rede cicloviária por tipo</h2><p class="note">Extensão em km no arquivo Rede_Ciclo_08.1_12_26 (com filtro de bairro, só a rede dentro do bairro)</p>
       <div class="chart"><canvas id="c-km"></canvas></div></section>
   </div>
 
@@ -390,7 +390,7 @@ function desenhaMapa(rows, rowsSemBairro) {
       .bindTooltip(`<b>${esc(r.n)}</b><br>${nf.format(n)} ${n === 1 ? 'vítima' : 'vítimas'} nesta rua<br>${cats ? 'Estrutura cicloviária: ' + esc([...cats].join(', ')) : 'Sem estrutura cicloviária'}`, {sticky: true})
       .addTo(hlLayer);
   });
-  // círculos (sem o filtro de bairro, para comparar bairros)
+  // círculos (seguem todos os filtros)
   bubLayer.clearLayers();
   const porB = [...countBy(rowsSemBairro, r => r.chave_bairro).entries()].sort((a, b) => b[1] - a[1]);
   const max = porB.length ? porB[0][1] : 1;
@@ -490,7 +490,7 @@ function render() {
     while (y < y1 || (y === y1 && m <= m1)) { meses.push(`${y}-${String(m).padStart(2, '0')}`); m++; if (m > 12) { m = 1; y++; } } }
   bar('c-mes', meses.map(k => MESES[+k.slice(5) - 1] + '/' + k.slice(2, 4)), [{label: 'Vítimas', data: meses.map(k => cm.get(k) || 0), backgroundColor: CAT_COLORS[0]}]);
   // bairros (sem filtro de bairro)
-  const cb = [...countBy(rowsSB, r => r.bairro).entries()].sort((a, b) => b[1] - a[1]).slice(0, 12);
+  const cb = [...countBy(rows, r => r.bairro).entries()].sort((a, b) => b[1] - a[1]).slice(0, 12);
   bar('c-bai', cb.map(x => x[0]), [{label: 'Vítimas', data: cb.map(x => x[1]), backgroundColor: cb.map(x => [...S.bairro].some(k => nomeB.get(k) === x[0]) ? '#8e2a18' : RED)}], {horizontal: true});
   // contraparte
   const cc = [...countBy(rows, r => r.contraparte).entries()].sort((a, b) => b[1] - a[1]);
@@ -509,7 +509,9 @@ function render() {
   }));
   bar('c-ida', [...fx.map(f => f[0]), 'Sem registro'], ds, {stacked: true, legend: true});
   // rede km
-  const km = new Map(); REDE.forEach(r => km.set(r.categoria, (km.get(r.categoria) || 0) + r.extensao_m / 1000));
+  // com filtro de bairro, só a rede dentro do(s) bairro(s) filtrado(s)
+  const aneisF = aneisDe(new Set(S.bairro));
+  const km = new Map(); REDE.forEach(r => { const m = r.coords[Math.floor(r.coords.length / 2)]; if (!dentroDe(aneisF, m[1], m[0])) return; km.set(r.categoria, (km.get(r.categoria) || 0) + r.extensao_m / 1000); });
   const kk = [...km.entries()].sort((a, b) => b[1] - a[1]);
   bar('c-km', kk.map(x => x[0]), [{label: 'km', data: kk.map(x => Math.round(x[1] * 10) / 10), backgroundColor: kk.map(x => CAT_COLORS[Math.max(0, CATS.indexOf(x[0]))])}], {horizontal: true, fmt: v => nf1.format(v) + ' km'});
   // tabela
@@ -523,7 +525,7 @@ function render() {
 
   document.querySelectorAll('#t-ruas tr[data-rua]').forEach(tr => tr.onclick = () => { toggle('rua', tr.dataset.rua); zoomRua = true; render(); });
 
-  desenhaMapa(rows, rowsSB);
+  desenhaMapa(rows, rows);   // o mapa também segue todos os filtros, inclusive bairro
   if (zoomRua) {
     zoomRua = false;
     if (S.rua.size) {

@@ -299,7 +299,7 @@ const IC={
 
 // monthly charts
 let MODE='n',cA,cB;
-const months=[];for(let y=2022;y<=2026;y++)for(let m=1;m<=12;m++){if(y===2026&&m>9)break;months.push([y,m])}
+const months=[];for(let y=2022;y<=PY;y++)for(let m=1;m<=12;m++){if(y===PY&&m>LASTD.m)break;months.push([y,m])}
 const mA=months.filter(([y])=>y<2026),mB=months.filter(([y,m])=>y===2026&&m>=6);
 const valLabels={id:'vl',afterDatasetsDraw(c){const ix=c.$lab||[];const ctx=c.ctx,me=c.getDatasetMeta(0);ctx.save();ctx.font='600 11px Barlow, Arial';ctx.fillStyle='#16203a';ctx.textAlign='center';ctx.textBaseline='bottom';ix.forEach(i=>{const el=me.data[i],v=c.data.datasets[0].data[i];if(el&&v)ctx.fillText(MODE==='n'?nf.format(v):nf1.format(v),el.x,el.y-3)});ctx.restore()}};
 function hatch(col){const p=document.createElement('canvas');p.width=p.height=6;const x=p.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,6,6);x.strokeStyle=col;x.lineWidth=1.6;x.beginPath();x.moveTo(0,6);x.lineTo(6,0);x.moveTo(-1,1);x.lineTo(1,-1);x.moveTo(5,7);x.lineTo(7,5);x.stroke();return x.createPattern(p,'repeat')}
@@ -382,7 +382,7 @@ function update(){
   const yr={};rows.forEach(r=>{yr[r.y]=(yr[r.y]||0)+1});const unit=MODE==='n'?'alertas':'alertas/dia';
   let t='';
   if(A){t+=`<b>2022–2025:</b> pico em <b>${MESL[mA[fa.pk][1]-1].toLowerCase()}/${mA[fa.pk][0]}</b> (${MODE==='n'?nf.format(fa.V[fa.pk]):nf1.format(fa.V[fa.pk])} ${unit}); rótulos marcam o maior mês de cada ano. `;if(yr[2024]&&yr[2025])t+=`2025 vs 2024: <b>${(yr[2025]/yr[2024]-1>=0?'+':'')+nf1.format((yr[2025]/yr[2024]-1)*100)}%</b> (${nf.format(yr[2024])} → ${nf.format(yr[2025])}). `}
-  if(B){const r=[0,1,2,3].map(i=>fb.Dd[i]?fb.N[i]/fb.Dd[i]:null);t+=`<b>2026:</b> ${r.map((v,i)=>v==null?null:MESL[mB[i][1]-1].slice(0,3).toLowerCase()+' '+nf1.format(v)).filter(Boolean).join(' → ')} alertas/dia. `}
+  if(B){const r=mB.map((_,i)=>fb.Dd[i]?fb.N[i]/fb.Dd[i]:null);t+=`<b>2026:</b> ${r.map((v,i)=>v==null?null:MESL[mB[i][1]-1].slice(0,3).toLowerCase()+' '+nf1.format(v)).filter(Boolean).join(' → ')} alertas/dia. `}
   if(A&&B)t+=`O salto de ${nf1.format(A/dA)} para ${nf1.format(B/dB)} alertas/dia entre os painéis é mudança na coleta, não no trânsito.`;
   $('iMes').innerHTML=n?t:'Sem dados no filtro.';
   // via table

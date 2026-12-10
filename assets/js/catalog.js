@@ -86,11 +86,11 @@ window.PORTAL_CATALOG = {
       id: "vida-no-transito", nome: "Óbitos no Trânsito (Fontes: Bombeiros, Arteris, HMSJ e SIM)", cor: "#7a1f2b",
       grupo: "Segurança", versao: "v1.0", responsavel: "UMO — Unidade de Mobilidade",
       fonte: "CBVJ (APH), Arteris (BR-101), HMSJ e SIM/DATASUS", tags: ["trânsito", "óbitos", "vítimas fatais"],
-      descricao: "Cruzamento das vítimas atendidas pelos Bombeiros e pela Arteris (BR-101), dos atendimentos do Hospital Municipal São José e dos óbitos por acidente de transporte (SIM), Joinville 2024–2025.",
-      href: "dashboards/vida-no-transito/", bases: 4, atualizacao: "2026-12-04",
+      descricao: "Cruzamento das vítimas atendidas pelos Bombeiros e pela Arteris (BR-101), dos atendimentos do Hospital Municipal São José e dos óbitos por acidente de transporte (SIM), Joinville 2024–2026 (2026 até 12/11).",
+      href: "dashboards/vida-no-transito/", bases: 4, atualizacao: "2026-12-10",
       keywords: ["vida no transito", "obitos", "sinistros fatais", "sim", "datasus", "bombeiros", "aph", "hmsj", "hospital sao jose", "comite intersetorial", "pvt"],
       icone: '<path d="M12 21s-7-4.35-9.5-9A5.5 5.5 0 0112 5.5 5.5 5.5 0 0121.5 12c-2.5 4.65-9.5 9-9.5 9z"/>',
-      paineis: [{ nome: "Óbitos no Trânsito (Fontes: Bombeiros, Arteris, HMSJ e SIM)", registros: 253, atualizacao: "2026-12-04" }]
+      paineis: [{ nome: "Óbitos no Trânsito (Fontes: Bombeiros, Arteris, HMSJ e SIM)", registros: 315, atualizacao: "2026-12-10" }]
     },
     {
       id: "micromobilidade", nome: "Acidentes bikes e patinetes elétricos", cor: "#c2410c",
@@ -144,7 +144,7 @@ window.PORTAL_META = {
   versao: "2.1.0",
   publicacao: "GitHub Pages",
   url: "https://pmj-sepud.github.io/portal-bi/",
-  ultimaAtualizacao: "2026-12-10T09:20",
+  ultimaAtualizacao: "2026-12-10T14:09",
   auditoria: "100% aprovada",
   framework: 1,
   designSystem: 1,

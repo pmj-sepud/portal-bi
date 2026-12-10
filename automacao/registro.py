@@ -189,13 +189,13 @@ REGISTRO: dict[str, dict] = {
         "titulo": "Óbitos no Trânsito (Fontes: Bombeiros, Arteris, HMSJ e SIM)",
         "tipo": "manual",                      # republica o HTML pronto da pasta (dados embutidos nele)
         "pasta": "Dados Projeto Vida no Trânsito",
-        "html_gerado": "dashboard_obitos_bombeiros_hmsj_sim.html",
+        "html_gerado": "painel_obitos_transito_joinville.html",
         "portal": "dashboards/vida-no-transito/index.html",
         "profundidade": "../../",
         "categoria": "vida-no-transito",
         "painel": "Óbitos no Trânsito (Fontes: Bombeiros, Arteris, HMSJ e SIM)",
         "url": "dashboards/vida-no-transito/",
-        "nota": ("Desde 03/12/2026 o Portal publica o 'dashboard_obitos_bombeiros_hmsj_sim.html' (antes: 'Dashboard Óbitos no trânsito Beta.html'; agora com a base Arteris/BR-101) "
+        "nota": ("Desde 10/12/2026 o Portal publica o 'painel_obitos_transito_joinville.html' (2024-2026, com Arteris so no trecho de Joinville km 17-56,3; 18 obitos de acidentes fora do trecho excluidos) "
                  "(Bombeiros -> HMSJ -> SIM, Joinville 2024-2025, dados embutidos e "
                  "anonimizados com codigos P-001...). Nao possui gerador automatico: substitua "
                  "esse HTML na pasta e rode este BAT para republicar. NUNCA publique a versao "

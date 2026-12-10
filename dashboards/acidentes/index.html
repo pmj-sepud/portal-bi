@@ -6,20 +6,16 @@
   <title>Sinistros de trânsito atendidos pelos Bombeiros</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700;800&family=Public+Sans:wght@400;500;600&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600;700&display=swap">
   <style>
   /* Layout: painel operacional — cabeçalho, faixa de filtros, KPIs, grade de gráficos 2 colunas, tabela, achados e metodologia */
   :root{
-    --bg:#f3f5f7; --surface:#ffffff; --surface2:#f7f8fa; --ink:#13171c; --ink2:#48515d; --muted:#737c88; --line:#e1e5ea;
-    --accent:#2a78d6; --accent-soft:#e3eefb; --crit:#c9372c; --crit-soft:#fbe7e5; --warn:#a86b00; --warn-soft:#fbf0d9; --good:#1d7a4d; --good-soft:#e1f3e9; --info:#4a5bb0; --info-soft:#e7eaf8;
-    --f-display:"Archivo","Arial Narrow",system-ui,sans-serif; --f-body:"Public Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+    color-scheme:light;
+    --bg:#eef0f5; --surface:#ffffff; --surface2:#f4f5f8; --ink:#16203a; --ink2:#4b5470; --muted:#6b7389; --line:#e1e4ec;
+    --accent:#1f2d6b; --accent-soft:#e6e9f7; --crit:#d8433b; --crit-soft:#fbe4e3; --warn:#a86b00; --warn-soft:#fbf0d9; --good:#1d7a4d; --good-soft:#e1f3e9; --info:#33449a; --info-soft:#e7eaf8;
+    --navy:#1f2d6b; --navy2:#33449a; --yel:#ffc800; --grn:#2ea64b; --gry:#8a8f98; --fpanel:#e4e6ec;
+    --f-display:"Barlow Condensed","Arial Narrow",Arial,sans-serif; --f-body:"Barlow",system-ui,-apple-system,"Segoe UI",sans-serif;
   }
-  @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
-    --bg:#0f1215; --surface:#181c21; --surface2:#1e2329; --ink:#eef1f4; --ink2:#b5bdc7; --muted:#8a939e; --line:#2b3139;
-    --accent:#3987e5; --accent-soft:#1b2c42; --crit:#e66767; --crit-soft:#3a1f1f; --warn:#e0a53a; --warn-soft:#352a14; --good:#4cbb86; --good-soft:#15301f; --info:#9aa7ee; --info-soft:#232845; color-scheme:dark}}
-  :root[data-theme="dark"]{
-    --bg:#0f1215; --surface:#181c21; --surface2:#1e2329; --ink:#eef1f4; --ink2:#b5bdc7; --muted:#8a939e; --line:#2b3139;
-    --accent:#3987e5; --accent-soft:#1b2c42; --crit:#e66767; --crit-soft:#3a1f1f; --warn:#e0a53a; --warn-soft:#352a14; --good:#4cbb86; --good-soft:#15301f; --info:#9aa7ee; --info-soft:#232845; color-scheme:dark}
   *{box-sizing:border-box}
   body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:14px;line-height:1.5}
   .wrap{max-width:1320px;margin:0 auto;padding-inline:20px;padding-block:24px 56px;display:flex;flex-direction:column;gap:20px}
@@ -128,6 +124,54 @@
   @media (max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}.two{grid-template-columns:1fr}.filters{position:static}}
   @media (max-width:520px){.wrap{padding-inline:16px}.filters{grid-template-columns:1fr 1fr;padding:12px}.daterange{flex-direction:column}.heat{grid-template-columns:26px repeat(24,minmax(0,1fr));font-size:9px}.hb{grid-template-columns:minmax(70px,42%) 1fr auto}}
   @media (prefers-reduced-motion:no-preference){.hb .bar{transition:width .25s ease}}
+
+  /* ===== layout BI (10/12/2026) ===== */
+  body{margin:0;font-size:14.5px;overflow-x:clip}
+  :focus-visible{outline:3px solid var(--yel);outline-offset:2px}
+  .top2{background:var(--navy);color:#fff;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:16px;padding:14px max(2vw,16px) 64px}
+  .mark{justify-self:start;display:flex;align-items:center;gap:10px;padding-right:16px;border-right:2px solid rgba(255,255,255,.35)}
+  .mark svg{flex:none}.mark b{font:700 1.25rem/1 var(--f-display);letter-spacing:.02em;display:block}.mark span{font-size:.8rem;opacity:.8}
+  .top2 h1{text-align:center;font:700 clamp(1.15rem,2.1vw,1.8rem)/1.1 var(--f-display);letter-spacing:.02em;margin:0}
+  @media(max-width:760px){.top2{grid-template-columns:1fr;padding-bottom:20px}.mark{border:0}.top2 h1{text-align:left}}
+  .main3{display:grid;grid-template-columns:minmax(230px,280px) minmax(0,1fr) minmax(230px,280px);gap:18px;padding:0 max(2vw,16px) 28px;margin-top:-48px;align-items:start}
+  @media(max-width:1100px){.main3{grid-template-columns:minmax(0,1fr);margin-top:-44px}.filters{order:-2;position:static!important}.kpis{order:-1}}
+  @media(max-width:760px){.main3{margin-top:12px}}
+  .center{display:flex;flex-direction:column;gap:18px;min-width:0}
+  .kpis{display:grid;grid-template-columns:minmax(0,1fr);gap:18px}
+  @media(max-width:1100px){.kpis{grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}}
+  .k{position:relative;border-radius:6px;padding:16px 18px;color:#fff;min-height:132px;display:flex;flex-direction:column;justify-content:space-between;box-shadow:0 2px 6px rgba(20,30,60,.12)}
+  .k .ic{position:absolute;top:-10px;right:-8px;width:62px;height:40px;border-radius:6px;background:inherit;border:3px solid #fff;display:grid;place-items:center;box-shadow:0 2px 4px rgba(0,0,0,.15)}
+  .k h3{margin:0;padding-right:56px;font:700 1rem/1.2 var(--f-body);text-align:center}
+  .k .v{font:700 clamp(2rem,3vw,2.8rem)/1 var(--f-display);text-align:center;font-variant-numeric:tabular-nums;margin:10px 0 6px;white-space:nowrap}
+  .k .s{font-size:.84rem;text-align:center;opacity:.92;line-height:1.3}
+  .k.y{background:var(--yel);color:var(--navy)}.k.y .ic [stroke='#fff']{stroke:#1f2d6b}.k.y .ic [fill='#fff']{fill:#1f2d6b}
+  .k.g{background:var(--grn)}.k.c{background:var(--gry)}.k.n{background:var(--navy)}.k.b{background:var(--navy2)}.k.d{background:#1f7a3d}
+  .panel{border:0;border-radius:6px;box-shadow:0 2px 6px rgba(20,30,60,.08)}
+  .card{padding:16px 20px}
+  .card h3{font:500 1.3rem/1.2 var(--f-body);letter-spacing:.01em}
+  .card .q{font-size:.85rem}
+  .insight{background:transparent;border-left:0;border-top:1px solid var(--line);border-radius:0;padding:8px 0 0}
+  .insight.crit{border-left:0;border-top-color:var(--crit)}
+  th{background:var(--navy);color:#fff;font:500 12.5px var(--f-body);text-transform:none;letter-spacing:.2px;border-bottom:2px solid #5a6fd0}
+  th.sorted{color:var(--yel)}
+  tbody tr:nth-child(even) td{background:#f2f3f7}
+  tbody tr:hover td{background:#e4e8f8}
+  .seg{border-color:var(--navy);border-radius:999px}
+  .seg button{background:#fff;color:var(--navy)}
+  .seg button.on{background:var(--navy);color:#fff}
+  /* filtros: painel cinza a direita */
+  .filters{background:var(--fpanel);padding:18px 18px 22px;display:flex;flex-direction:column;gap:14px;box-shadow:0 2px 6px rgba(20,30,60,.12);position:sticky;top:12px;z-index:5}
+  .filters h2{margin:0;font:600 1.2rem/1.2 var(--f-body);color:var(--ink)}
+  .filters .fl,.filters>label{font:500 1.02rem/1.2 var(--f-body);color:var(--ink);letter-spacing:0;gap:6px}
+  .filters .ms-btn{min-height:40px;background:#f7f8fa;border-color:#d3d6de;border-radius:2px;padding:8px 30px 8px 12px;font-size:13.5px}
+  .filters .ms-btn.on{border-color:var(--navy);background:#fff;box-shadow:inset 3px 0 0 var(--navy)}
+  .filters input[type=date]{min-height:40px;background:#f7f8fa;border-color:#d3d6de;border-radius:2px}
+  .filters input.on{border-color:var(--navy);background:#fff}
+  .filters .daterange{flex-direction:column}
+  .filters .fstatus{flex-direction:column;align-items:stretch;border-top-color:#cfd2da}
+  .filters .fstatus .btn{margin-left:0;order:-1;background:var(--navy);color:#fff;border:0;border-radius:4px;min-height:42px;font-size:14px}
+  .filters .fstatus .btn:hover{background:var(--navy2);color:#fff}
+  .fbar{height:6px;width:50%;background:var(--grn);margin:-6px auto -22px;border-radius:2px 2px 0 0}
   </style>
   <link rel="stylesheet" href="../../assets/css/dashboard.css" />
   <link rel="icon" type="image/png" href="../../assets/images/favicon.png" />
@@ -182,23 +226,15 @@
        DASHBOARD ORIGINAL (conteúdo real embutido)
        ============================================================ -->
   <div class="pbi-embedded-dashboard">
-<div class="wrap">
-
-<section class="panel filters" aria-label="Filtros">
-  <div class="fl"><span id="f-ano-lb">Ano</span><div class="ms" id="f-ano"></div></div>
-  <div class="fl"><span id="f-mes-lb">Mês</span><div class="ms" id="f-mes"></div></div>
-  <div class="fl"><span id="f-dow-lb">Dia da semana</span><div class="ms" id="f-dow"></div></div>
-  <div class="fl"><span id="f-per-lb">Período do dia</span><div class="ms" id="f-per"></div></div>
-  <div class="fl"><span id="f-rua-lb">Rua</span><div class="ms" id="f-rua"></div></div>
-  <div class="fl"><span id="f-tipo-lb">Tipo de colisão</span><div class="ms" id="f-tipo"></div></div>
-  <div class="fl"><span id="f-bike-lb">Bicicletas e patinetes elétricos</span><div class="ms" id="f-bike"></div></div>
-  <div class="fl"><span id="f-sexo-lb">Sexo</span><div class="ms" id="f-sexo"></div></div>
-  <div class="fl"><span id="f-dest-lb">Encaminhada para (destino)</span><div class="ms" id="f-dest"></div></div>
-  <label>Data<span class="daterange"><input type="date" id="f-d0" aria-label="Data inicial"><input type="date" id="f-d1" aria-label="Data final"></span></label>
-  <div class="fstatus"><span id="fsum"></span><span id="ruahint"></span><button class="btn" id="reset" type="button">Limpar filtros</button></div>
-</section>
-
-<section class="kpis" id="kpis"></section>
+<header class="top2">
+  <div class="mark"><svg width="44" height="44" viewBox="0 0 44 44" aria-hidden="true"><rect x="2" y="2" width="40" height="40" rx="8" fill="#fff"/><path d="M22 8 36 32H8Z" fill="#ffc800" stroke="#1f2d6b" stroke-width="2.5" stroke-linejoin="round"/><path d="M14 31l4-6h8l4 6" fill="none" stroke="#1f2d6b" stroke-width="2.2"/><rect x="20.6" y="15" width="2.8" height="8" rx="1.4" fill="#1f2d6b"/></svg>
+    <div><b>Bombeiros</b><span>Joinville · SC</span></div></div>
+  <h1>SINISTROS DE TRÂNSITO ATENDIDOS PELOS BOMBEIROS · JOINVILLE</h1>
+  <div aria-hidden="true"></div>
+</header>
+<div class="main3">
+<aside class="kpis" id="kpis" aria-label="Indicadores"></aside>
+<section class="center">
 
 <section class="grid">
   <div class="panel card wide">
@@ -248,6 +284,22 @@
 </section>
 
 <p class="note">Fonte: planilha "Acidentes Bombeiros Joinville – Dashboard". Painel gerado em 04/12/2026.</p>
+</section>
+<aside class="panel filters" aria-label="Filtros">
+  <h2>Filtros</h2>
+  <div class="fl"><span id="f-ano-lb">Ano</span><div class="ms" id="f-ano"></div></div>
+  <div class="fl"><span id="f-mes-lb">Mês</span><div class="ms" id="f-mes"></div></div>
+  <div class="fl"><span id="f-dow-lb">Dia da semana</span><div class="ms" id="f-dow"></div></div>
+  <div class="fl"><span id="f-per-lb">Período do dia</span><div class="ms" id="f-per"></div></div>
+  <div class="fl"><span id="f-rua-lb">Rua</span><div class="ms" id="f-rua"></div></div>
+  <div class="fl"><span id="f-tipo-lb">Tipo de colisão</span><div class="ms" id="f-tipo"></div></div>
+  <div class="fl"><span id="f-bike-lb">Bicicletas e patinetes elétricos</span><div class="ms" id="f-bike"></div></div>
+  <div class="fl"><span id="f-sexo-lb">Sexo</span><div class="ms" id="f-sexo"></div></div>
+  <div class="fl"><span id="f-dest-lb">Encaminhada para (destino)</span><div class="ms" id="f-dest"></div></div>
+  <label>Data<span class="daterange"><input type="date" id="f-d0" aria-label="Data inicial"><input type="date" id="f-d1" aria-label="Data final"></span></label>
+  <div class="fstatus"><span id="fsum"></span><span id="ruahint"></span><button class="btn" id="reset" type="button">Limpar filtros</button></div>
+  <div class="fbar" aria-hidden="true"></div>
+</aside>
 </div>
 <div id="tip" hidden></div>
 
@@ -432,13 +484,20 @@ function render(){
   }
   const ages2=ages.slice().sort((a,b)=>a-b); const med=ages2.length?(ages2.length%2?ages2[(ages2.length-1)/2]:(ages2[ages2.length/2-1]+ages2[ages2.length/2])/2):null;
   const letal=vit?fat/vit*1000:0;
+  const IC={
+   crash:'<svg width="30" height="26" viewBox="0 0 30 26"><path d="M5 15l2.5-7h15L25 15" fill="none" stroke="#fff" stroke-width="2.4" stroke-linejoin="round"/><rect x="3" y="14" width="24" height="7" rx="2" fill="#fff"/><circle cx="8.5" cy="21.5" r="2.6" fill="#fff"/><circle cx="21.5" cy="21.5" r="2.6" fill="#fff"/><path d="M15 1v4M9 3l2 3M21 3l-2 3" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg>',
+   people:'<svg width="32" height="26" viewBox="0 0 32 26"><circle cx="11" cy="7" r="4.2" fill="#fff"/><path d="M3 24a8 8 0 0 1 16 0Z" fill="#fff"/><circle cx="22.5" cy="8.5" r="3.4" fill="#fff"/><path d="M17.5 24a6.5 6.5 0 0 1 12 -3.4V24Z" fill="#fff"/></svg>',
+   cross:'<svg width="26" height="26" viewBox="0 0 26 26"><path d="M10 2h6v7h7v6h-7v9h-6v-9H3V9h7Z" fill="#fff"/></svg>',
+   cal:'<svg width="28" height="26" viewBox="0 0 28 26"><rect x="3" y="4" width="22" height="20" rx="2" fill="none" stroke="#fff" stroke-width="2.4"/><path d="M3 10h22M9 1v6M19 1v6" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/><rect x="8" y="14" width="4" height="4" fill="#fff"/><rect x="15" y="14" width="4" height="4" fill="#fff"/></svg>',
+   trend:'<svg width="32" height="24" viewBox="0 0 32 24"><path d="M2 20l9-9 6 5 11-12" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M21 4h7v7" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+   moto:'<svg width="32" height="24" viewBox="0 0 32 24"><circle cx="7" cy="17" r="4.5" fill="none" stroke="#fff" stroke-width="2.4"/><circle cx="25" cy="17" r="4.5" fill="none" stroke="#fff" stroke-width="2.4"/><path d="M7 17l6-8h7l5 8M13 9h-3M20 9l2-4h3" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>'};
   $('kpis').innerHTML=[
-    `<div class="panel kpi"><span class="eyebrow">Ocorrências</span><span class="v">${fmt(occ)}</span><span class="d">boletins distintos</span></div>`,
-    `<div class="panel kpi"><span class="eyebrow">Vítimas atendidas</span><span class="v">${fmt(vit)}</span><span class="d">${occ?f1(vit/occ).replace(',',',')+' vítimas por ocorrência':'–'}</span></div>`,
-    `<div class="panel kpi crit"><span class="eyebrow">Óbitos no atendimento</span><span class="v">${fmt(fat)}</span><span class="d">${f1(letal)} por 1.000 vítimas</span></div>`,
-    `<div class="panel kpi"><span class="eyebrow">Média mensal</span><span class="v">${f1(avg)}</span><span class="d">ocorrências/mês · maior ${mxM?fmt(mxM.v):'–'} (${ml(mxM)}) · menor ${mnM?fmt(mnM.v):'–'} (${ml(mnM)})</span></div>`,
-    `<div class="panel kpi"><span class="eyebrow">${varLab}</span><span class="v">${varV===null?'–':(varV>0?'+':'')+f1(varV)+'%'}</span><span class="d">${varTxt}</span></div>`,
-    `<div class="panel kpi"><span class="eyebrow">Vítimas em acidentes com moto</span><span class="v">${pct(moto,vit)}</span><span class="d">${fmt(moto)} vítimas · idade mediana ${med===null?'–':med+' anos'}</span></div>`
+    `<div class="k y"><div class="ic" aria-hidden="true">${IC.crash}</div><h3>Ocorrências</h3><div class="v">${fmt(occ)}</div><div class="s">boletins distintos</div></div>`,
+    `<div class="k g"><div class="ic" aria-hidden="true">${IC.people}</div><h3>Vítimas atendidas</h3><div class="v">${fmt(vit)}</div><div class="s">${occ?f1(vit/occ).replace(',',',')+' vítimas por ocorrência':'–'}</div></div>`,
+    `<div class="k n"><div class="ic" aria-hidden="true">${IC.cross}</div><h3>Óbitos no atendimento</h3><div class="v">${fmt(fat)}</div><div class="s">${f1(letal)} por 1.000 vítimas</div></div>`,
+    `<div class="k c"><div class="ic" aria-hidden="true">${IC.cal}</div><h3>Média mensal</h3><div class="v">${f1(avg)}</div><div class="s">ocorrências/mês · maior ${mxM?fmt(mxM.v):'–'} (${ml(mxM)}) · menor ${mnM?fmt(mnM.v):'–'} (${ml(mnM)})</div></div>`,
+    `<div class="k b"><div class="ic" aria-hidden="true">${IC.trend}</div><h3>${varLab}</h3><div class="v">${varV===null?'–':(varV>0?'+':'')+f1(varV)+'%'}</div><div class="s">${varTxt}</div></div>`,
+    `<div class="k d"><div class="ic" aria-hidden="true">${IC.moto}</div><h3>Vítimas em acidentes com moto</h3><div class="v">${pct(moto,vit)}</div><div class="s">${fmt(moto)} vítimas · idade mediana ${med===null?'–':med+' anos'}</div></div>`
   ].join('');
 
   // Ano ou mês (seletor "Por ano | Por mês" no card)

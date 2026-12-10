@@ -5,10 +5,12 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Acidentes com bicicleta elétrica e patinete — Joinville</title>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600;700&display=swap">
   <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
   <style>
-  :root{--bg:#f6f5f1;--panel:#fff;--fg:#1f1e1c;--muted:#6b6862;--line:#e3e0d8;--red:#c8442c;
+  :root{color-scheme:light;--bg:#eef0f5;--panel:#fff;--fg:#16203a;--muted:#6b7389;--line:#e1e4ec;--red:#c8442c;--navy:#1f2d6b;--navy2:#33449a;--yel:#ffc800;--grn:#2ea64b;--gry:#8a8f98;--fpanel:#e4e6ec;--fd:"Barlow Condensed","Arial Narrow",Arial,sans-serif;--fb:"Barlow",system-ui,"Segoe UI",Arial,sans-serif;
     --c0:#2f6fb5;--c1:#2e9a6a;--c2:#d18b1f;--c3:#8a5cc2;--c4:#5f8f9e}
   *{box-sizing:border-box}
   body{margin:0;background:var(--bg);color:var(--fg);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
@@ -66,6 +68,53 @@
   .foot{font-size:12px;color:var(--muted)}
   .leaflet-tooltip.lbl{background:transparent;border:0;box-shadow:none;font-weight:600;font-size:11px;color:#1f1e1c;text-shadow:0 0 3px #fff,0 0 3px #fff,0 0 3px #fff}
   .leaflet-tooltip.lbl:before{display:none}
+
+  /* ===== layout BI (10/12/2026) ===== */
+  body{font-family:var(--fb);font-size:14.5px;overflow-x:clip}
+  :focus-visible{outline:3px solid var(--yel);outline-offset:2px}
+  .top2{background:var(--navy);color:#fff;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:16px;padding:14px max(2vw,16px) 64px}
+  .mark{justify-self:start;display:flex;align-items:center;gap:10px;padding-right:16px;border-right:2px solid rgba(255,255,255,.35)}
+  .mark svg{flex:none}.mark b{font:700 1.25rem/1 var(--fd);letter-spacing:.02em;display:block}.mark span{font-size:.8rem;opacity:.8}
+  .top2 h1{text-align:center;font:700 clamp(1.15rem,2.1vw,1.8rem)/1.1 var(--fd);letter-spacing:.02em;margin:0;color:#fff}
+  @media(max-width:760px){.top2{grid-template-columns:1fr;padding-bottom:20px}.mark{border:0}.top2 h1{text-align:left}}
+  .main3{display:grid;grid-template-columns:minmax(230px,280px) minmax(0,1fr) minmax(230px,280px);gap:18px;padding:0 max(2vw,16px) 28px;margin-top:-48px;align-items:start}
+  @media(max-width:1100px){.main3{grid-template-columns:minmax(0,1fr);margin-top:-44px}.filters{order:-2;position:static!important}.kpis{order:-1}}
+  @media(max-width:760px){.main3{margin-top:12px}}
+  .center{display:flex;flex-direction:column;gap:18px;min-width:0}
+  .kpis{display:grid;grid-template-columns:minmax(0,1fr);gap:18px}
+  @media(max-width:1100px){.kpis{grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}}
+  .kpis .k{position:relative;border:0;border-radius:6px;padding:16px 18px;color:#fff;min-height:128px;display:flex;flex-direction:column;justify-content:space-between;box-shadow:0 2px 6px rgba(20,30,60,.12)}
+  .k .ic{position:absolute;top:-10px;right:-8px;width:62px;height:40px;border-radius:6px;background:inherit;border:3px solid #fff;display:grid;place-items:center;box-shadow:0 2px 4px rgba(0,0,0,.15)}
+  .k .kl{padding-right:56px;font:700 1rem/1.2 var(--fb);text-align:center;color:inherit}
+  .k .kv{font:700 clamp(2rem,3vw,2.8rem)/1 var(--fd);text-align:center;margin:10px 0 6px;white-space:nowrap}
+  .k .kv.kt{font:700 clamp(1.35rem,1.9vw,1.7rem)/1.15 var(--fd);white-space:normal}
+  .k .ks{font-size:.84rem;text-align:center;opacity:.92;line-height:1.3;color:inherit}
+  .k.y{background:var(--yel);color:var(--navy)}.k.y .ic [stroke='#fff']{stroke:#1f2d6b}.k.y .ic [fill='#fff']{fill:#1f2d6b}
+  .k.g{background:var(--grn)}.k.c{background:var(--gry)}.k.n{background:var(--navy)}.k.b{background:var(--navy2)}.k.d{background:#1f7a3d}
+  .card{border:0;border-radius:6px;padding:16px 20px;box-shadow:0 2px 6px rgba(20,30,60,.08)}
+  .card h2{font:500 1.3rem/1.2 var(--fb);letter-spacing:.01em;margin-bottom:6px}
+  .note{font-size:.85rem}
+  .lede{margin:0;max-width:none;font-size:1rem}
+  .grid{gap:18px}
+  th{background:var(--navy);color:#fff;font-weight:500;border-bottom:2px solid #5a6fd0;padding:9px 10px}
+  #t-ruas tr:nth-child(even) td{background:#f2f3f7}
+  #t-ruas tr:hover td{background:#e4e8f8}
+  details{background:var(--panel);border-radius:6px;padding:14px 20px;box-shadow:0 2px 6px rgba(20,30,60,.08)}
+  details summary{font:500 1.05rem var(--fb);color:var(--fg)}
+  /* filtros: painel cinza a direita */
+  .filters{background:var(--fpanel);border-radius:6px;padding:18px 18px 22px;display:flex;flex-direction:column;flex-wrap:nowrap;align-items:stretch;gap:14px;box-shadow:0 2px 6px rgba(20,30,60,.12);position:sticky;top:12px;z-index:1001}
+  .filters h2{margin:0;font:600 1.2rem/1.2 var(--fb);color:var(--fg)}
+  .filters .ms{font:500 1.02rem/1.2 var(--fb);color:var(--fg);gap:6px}
+  .filters .ms-btn{min-width:0;max-width:none;width:100%;min-height:40px;background:#f7f8fa;border-color:#d3d6de;border-radius:2px;font-size:13.5px}
+  .filters .ms.on .ms-btn{border-color:var(--navy);box-shadow:inset 3px 0 0 var(--navy);background:#fff}
+  .filters .ms-pan{width:max(100%,260px);left:auto;right:0}
+  .filters .ms-acts a{color:var(--navy2)}
+  #f-limpar{background:var(--navy);color:#fff;border:0;border-radius:4px;font-weight:600;min-height:42px}
+  #f-limpar:hover{background:var(--navy2)}
+  .filters .ativos{margin:0;font-size:.82rem;color:#4b5470;border-top:1px solid #cfd2da;padding-top:10px}
+  .filters .ativos:empty{display:none}
+  .fbar{height:6px;width:50%;background:var(--grn);margin:-6px auto -22px;border-radius:2px 2px 0 0}
+  .maptools button{border-color:var(--navy);color:var(--navy)}
   </style>
   <link rel="stylesheet" href="../../assets/css/dashboard.css" />
   <!-- Ajuste do wrapper: o dashboard de origem estiliza body/h1/footer globalmente;
@@ -121,32 +170,26 @@
        DASHBOARD ORIGINAL (conteúdo real embutido)
        ============================================================ -->
   <div class="pbi-embedded-dashboard">
-<div class="wrap">
-  <header>
-    <h1>Acidentes com bicicleta elétrica e patinete em Joinville</h1>
-    <p class="lede">Os Bombeiros registraram <b id="l-vit">—</b> vítimas em <b id="l-oco">—</b> ocorrências com bicicleta elétrica ou patinete elétrico<span id="l-per"></span>. <b id="l-car">—</b> das vítimas estavam em colisão com carro, e o bairro com mais vítimas é <b id="l-bai">—</b>.</p>
-  </header>
+<header class="top2">
+  <div class="mark"><svg width="44" height="44" viewBox="0 0 44 44" aria-hidden="true"><rect x="2" y="2" width="40" height="40" rx="8" fill="#fff"/><circle cx="12" cy="27" r="6" fill="none" stroke="#1f2d6b" stroke-width="2.6"/><circle cx="32" cy="27" r="6" fill="none" stroke="#1f2d6b" stroke-width="2.6"/><path d="M12 27l6-10h9l5 10M18 17h-3M27 17l2-5h4" fill="none" stroke="#1f2d6b" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M21 12l-3 7h4l-2 6 6-9h-4l2-4Z" fill="#ffc800" stroke="#1f2d6b" stroke-width="1.2" stroke-linejoin="round"/></svg>
+    <div><b>Micromobilidade</b><span>Joinville · SC</span></div></div>
+  <h1>ACIDENTES COM BICICLETA ELÉTRICA E PATINETE · JOINVILLE</h1>
+  <div aria-hidden="true"></div>
+</header>
+<div class="main3">
+  <aside class="kpis" aria-label="Indicadores">
+    <div class="k y"><div class="ic" aria-hidden="true"><svg width="32" height="26" viewBox="0 0 32 26"><circle cx="11" cy="7" r="4.2" fill="#fff"/><path d="M3 24a8 8 0 0 1 16 0Z" fill="#fff"/><circle cx="22.5" cy="8.5" r="3.4" fill="#fff"/><path d="M17.5 24a6.5 6.5 0 0 1 12 -3.4V24Z" fill="#fff"/></svg></div><p class="kl">Vítimas</p><div class="kv" id="k-vit">—</div><p class="ks">pessoas atendidas</p></div>
+    <div class="k g"><div class="ic" aria-hidden="true"><svg width="26" height="28" viewBox="0 0 26 28"><path d="M5 2h11l6 6v18H5Z" fill="none" stroke="#fff" stroke-width="2.4" stroke-linejoin="round"/><path d="M9 13h9M9 18h9M9 23h6" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/></svg></div><p class="kl">Ocorrências</p><div class="kv" id="k-oco">—</div><p class="ks">boletins distintos</p></div>
+    <div class="k n"><div class="ic" aria-hidden="true"><svg width="30" height="26" viewBox="0 0 30 26"><path d="M5 15l2.5-7h15L25 15" fill="none" stroke="#fff" stroke-width="2.4" stroke-linejoin="round"/><rect x="3" y="14" width="24" height="7" rx="2" fill="#fff"/><circle cx="8.5" cy="21.5" r="2.6" fill="#fff"/><circle cx="21.5" cy="21.5" r="2.6" fill="#fff"/></svg></div><p class="kl">Colisão com carro</p><div class="kv" id="k-car">—</div><p class="ks">das vítimas</p></div>
+    <div class="k c"><div class="ic" aria-hidden="true"><svg width="32" height="24" viewBox="0 0 32 24"><circle cx="7" cy="16" r="5" fill="none" stroke="#fff" stroke-width="2.4"/><circle cx="25" cy="16" r="5" fill="none" stroke="#fff" stroke-width="2.4"/><path d="M7 16l6-9h7l5 9M13 7h-3M20 7l2-4h3" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></div><p class="kl">Em rua com estrutura cicloviária</p><div class="kv" id="k-rede">—</div><p class="ks">das vítimas, pelo nome da rua</p></div>
+    <div class="k b"><div class="ic" aria-hidden="true"><svg width="28" height="28" viewBox="0 0 28 28"><circle cx="14" cy="14" r="11" fill="none" stroke="#fff" stroke-width="2.6"/><path d="M14 7v7l5 3" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/></svg></div><p class="kl">Idade mediana</p><div class="kv" id="k-ida">—</div><p class="ks">anos, onde informada</p></div>
+    <div class="k d"><div class="ic" aria-hidden="true"><svg width="24" height="28" viewBox="0 0 24 28"><path d="M12 26s9-8.5 9-15a9 9 0 0 0-18 0c0 6.5 9 15 9 15Z" fill="#fff"/><circle cx="12" cy="11" r="3.4" fill="#33449a"/></svg></div><p class="kl">Bairro com mais vítimas</p><div class="kv kt" id="k-bai">—</div><p class="ks" id="k-bai-n">—</p></div>
+  </aside>
+  <section class="center">
+  <section class="card"><p class="lede">Os Bombeiros registraram <b id="l-vit">—</b> vítimas em <b id="l-oco">—</b> ocorrências com bicicleta elétrica ou patinete elétrico<span id="l-per"></span>. <b id="l-car">—</b> das vítimas estavam em colisão com carro, e o bairro com mais vítimas é <b id="l-bai">—</b>.</p></section>
 
-  <div class="filters" id="filtros">
-    <div class="ms" data-key="veiculo" data-label="Veículo" data-todos="Bicicleta e patinete"></div>
-    <div class="ms" data-key="ano" data-label="Ano" data-todos="Todos os anos"></div>
-    <div class="ms" data-key="bairro" data-label="Bairro" data-todos="Todos os bairros" data-busca="1"></div>
-    <div class="ms" data-key="rua" data-label="Rua" data-todos="Todas as ruas" data-busca="1"></div>
-    <div class="ms" data-key="periodo" data-label="Período do dia" data-todos="O dia todo"></div>
-    <div class="ms" data-key="dia" data-label="Dia da semana" data-todos="Todos os dias"></div>
-    <div class="ms" data-key="sexo" data-label="Sexo" data-todos="Todos"></div>
-    <button id="f-limpar" type="button">Limpar filtros</button>
-  </div>
-  <p class="ativos" id="ativos"></p>
 
-  <section class="kpis">
-    <div class="card"><p class="kl">Vítimas</p><div class="kv" id="k-vit">—</div><p class="ks">pessoas atendidas</p></div>
-    <div class="card"><p class="kl">Ocorrências</p><div class="kv" id="k-oco">—</div><p class="ks">boletins distintos</p></div>
-    <div class="card"><p class="kl">Colisão com carro</p><div class="kv" id="k-car">—</div><p class="ks">das vítimas</p></div>
-    <div class="card"><p class="kl">Em rua com estrutura cicloviária</p><div class="kv" id="k-rede">—</div><p class="ks">das vítimas, pelo nome da rua</p></div>
-    <div class="card"><p class="kl">Idade mediana</p><div class="kv" id="k-ida">—</div><p class="ks">anos, onde informada</p></div>
-    <div class="card"><p class="kl">Bairro com mais vítimas</p><div class="kv kt" id="k-bai">—</div><p class="ks" id="k-bai-n">—</p></div>
-  </section>
+
 
   <section class="card">
     <h2>Mapa: vítimas por bairro sobre a rede cicloviária</h2>
@@ -202,6 +245,20 @@
     </ul>
   </details>
   <p class="foot">Dados até 28/11/2026.</p>
+  </section>
+  <aside class="filters" id="filtros" aria-label="Filtros">
+    <h2>Filtros</h2>
+    <div class="ms" data-key="veiculo" data-label="Veículo" data-todos="Bicicleta e patinete"></div>
+    <div class="ms" data-key="ano" data-label="Ano" data-todos="Todos os anos"></div>
+    <div class="ms" data-key="bairro" data-label="Bairro" data-todos="Todos os bairros" data-busca="1"></div>
+    <div class="ms" data-key="rua" data-label="Rua" data-todos="Todas as ruas" data-busca="1"></div>
+    <div class="ms" data-key="periodo" data-label="Período do dia" data-todos="O dia todo"></div>
+    <div class="ms" data-key="dia" data-label="Dia da semana" data-todos="Todos os dias"></div>
+    <div class="ms" data-key="sexo" data-label="Sexo" data-todos="Todos"></div>
+    <button id="f-limpar" type="button">Limpar filtros</button>
+    <p class="ativos" id="ativos"></p>
+    <div class="fbar" aria-hidden="true"></div>
+  </aside>
 </div>
 
 <script>

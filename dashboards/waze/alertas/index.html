@@ -264,6 +264,200 @@
 
     footer.dash-foot{text-align:center; color:var(--text-faint); font-size:11px; padding:4px 0 22px; font-family:'IBM Plex Mono',monospace;}
   </style>
+  <script>
+  /* msx: transforma um <select> de escolha unica em selecao multipla (lista com caixas de marcar),
+     mantendo o visual do proprio select. O painel continua lendo/escrevendo select.value:
+     - leitura: '' (ou o valor "todos" do select) quando nada ou tudo marcado; senao os valores unidos por '|'
+     - escrita: aceita o valor "todos", um valor unico ou varios unidos por '|'
+     Use msxIn(filtro, valor) para testar se um registro passa no filtro e msxList(filtro) para obter a lista.
+     Mobilidade Hub · 11/12/2026 */
+  (function () {
+    if (window.msx) return;
+    var NV = Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, 'value');
+    var TODOS = { '': 1, 'all': 1, 'todos': 1, '-1': 1 };
+    window.msxIn = function (f, v) {
+      if (f == null) return true;
+      f = String(f);
+      if (TODOS[f]) return true;
+      return f.split('|').indexOf(String(v)) >= 0;
+    };
+    window.msxList = function (f) {
+      if (f == null) return [];
+      f = String(f);
+      return TODOS[f] ? [] : f.split('|');
+    };
+    var st = document.createElement('style');
+    st.textContent =
+      '.msx-pop{position:absolute;z-index:4000;background:#fff;color:#16203a;border:1px solid #cfd3dc;border-radius:6px;' +
+      'box-shadow:0 10px 28px rgba(15,25,50,.22);padding:8px;display:flex;flex-direction:column;gap:6px;font-size:13.5px;line-height:1.3;' +
+      'min-width:230px;max-width:min(380px,calc(100vw - 16px));box-sizing:border-box;text-align:left}' +
+      '.msx-pop[hidden]{display:none}' +
+      '.msx-pop *{box-sizing:border-box;font-family:inherit}' +
+      '.msx-q{width:100%;padding:7px 9px;border:1px solid #cfd3dc;border-radius:4px;font-size:13px;color:#16203a;background:#fff}' +
+      '.msx-act{display:flex;gap:14px;align-items:center;padding:0 2px}' +
+      '.msx-act button{background:none;border:0;padding:2px 0;color:#33449a;font-weight:600;font-size:12.5px;cursor:pointer;min-height:24px}' +
+      '.msx-act span{margin-left:auto;color:#6b7389;font-size:12px}' +
+      '.msx-list{max-height:290px;overflow:auto;display:flex;flex-direction:column;border-top:1px solid #eceef3;padding-top:4px}' +
+      '.msx-list label{display:flex;gap:8px;align-items:flex-start;padding:6px;border-radius:4px;cursor:pointer;font-weight:500;' +
+      'color:#16203a;text-transform:none;letter-spacing:0;font-size:13.5px;margin:0}' +
+      '.msx-list label:hover{background:#eef0f5}' +
+      '.msx-list label[hidden]{display:none}' +
+      '.msx-list input{margin:1px 0 0;flex:none;width:16px;height:16px;accent-color:#1f2d6b}' +
+      '.msx-vazio{color:#6b7389;font-size:12.5px;padding:6px}' +
+      'select.msx-on{font-weight:600}';
+    (document.head || document.documentElement).appendChild(st);
+
+    var aberto = null;
+    function fechar() { if (aberto) { aberto.pop.hidden = true; aberto.sel.setAttribute('aria-expanded', 'false'); aberto = null; } }
+    document.addEventListener('pointerdown', function (e) {
+      if (aberto && !aberto.pop.contains(e.target) && e.target !== aberto.sel) fechar();
+    }, true);
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && aberto) { var s = aberto.sel; fechar(); s.focus(); }
+    });
+    window.addEventListener('resize', fechar);
+    window.addEventListener('scroll', function (e) {
+      if (aberto && !aberto.pop.contains(e.target)) posicionar(aberto);
+    }, true);
+
+    function posicionar(o) {
+      var r = o.sel.getBoundingClientRect(), p = o.pop;
+      p.style.minWidth = Math.max(230, r.width) + 'px';
+      var w = p.offsetWidth, x = r.left + window.scrollX;
+      if (r.left + w > window.innerWidth - 8) x = Math.max(8, r.right - w) + window.scrollX;
+      var y = r.bottom + 4 + window.scrollY;
+      var h = p.offsetHeight;
+      if (r.bottom + 4 + h > window.innerHeight - 8 && r.top - 4 - h > 8) y = r.top - 4 - h + window.scrollY;
+      p.style.left = x + 'px'; p.style.top = y + 'px';
+    }
+
+    window.msx = function (sel, opt) {
+      if (!sel || sel._msx) return sel && sel._msx;
+      opt = opt || {};
+      var allV = opt.all != null ? String(opt.all) : '';
+      var o = { sel: sel, set: [], pop: document.createElement('div') };
+      sel._msx = o;
+      o.pop.className = 'msx-pop'; o.pop.hidden = true; o.pop.setAttribute('role', 'dialog');
+      o.pop.setAttribute('aria-label', opt.nome || sel.getAttribute('aria-label') || 'Selecionar opções');
+      document.body.appendChild(o.pop);
+      sel.setAttribute('aria-haspopup', 'listbox'); sel.setAttribute('aria-expanded', 'false');
+
+      function itens() {
+        var a = [], os = sel.options;
+        for (var i = 0; i < os.length; i++) if (os[i].value !== allV) a.push(os[i]);
+        return a;
+      }
+      function optTodos() {
+        var os = sel.options;
+        for (var i = 0; i < os.length; i++) if (os[i].value === allV) return os[i];
+        var n = document.createElement('option'); n.value = allV; n.dataset.msxAuto = '1';
+        n.textContent = opt.todos || 'Todos'; sel.insertBefore(n, sel.firstChild);
+        return n;
+      }
+      function txt(op) { return op.dataset.msxT != null ? op.dataset.msxT : op.textContent; }
+      function escolhidos() {
+        var it = itens(), a = [];
+        for (var i = 0; i < it.length; i++) if (o.set.indexOf(it[i].value) >= 0) a.push(it[i]);
+        return a;
+      }
+      function mostrar() {
+        var it = itens(), ch = escolhidos(), ao = optTodos();
+        if (ao.dataset.msxT == null) ao.dataset.msxT = ao.textContent;
+        o.set = ch.map(function (x) { return x.value; });
+        var t;
+        if (!ch.length || ch.length === it.length) t = ao.dataset.msxT;
+        else if (ch.length === 1) t = txt(ch[0]);
+        else t = ch.length + ' selecionados';
+        if (ao.textContent !== t) ao.textContent = t;
+        NV.set.call(sel, allV);
+        var on = ch.length > 0 && ch.length < it.length;
+        sel.classList.toggle('msx-on', on);
+        sel.title = on ? ch.map(txt).join(', ') : '';
+      }
+      o.mostrar = mostrar;
+      var ini = NV.get.call(sel);
+      o.set = ini === allV || TODOS[ini] ? [] : ini.split('|');
+      Object.defineProperty(sel, 'value', {
+        configurable: true,
+        get: function () {
+          var it = itens(), ch = escolhidos();
+          if (!ch.length || ch.length === it.length) return allV;
+          return ch.map(function (x) { return x.value; }).join('|');
+        },
+        set: function (v) {
+          v = v == null ? '' : String(v);
+          o.set = (v === allV || TODOS[v]) ? [] : v.split('|');
+          mostrar();
+        }
+      });
+      new MutationObserver(function () { mostrar(); }).observe(sel, { childList: true });
+
+      function mudou() { mostrar(); sel.dispatchEvent(new Event('change', { bubbles: true })); }
+      function desenhar() {
+        var it = itens(), p = o.pop;
+        p.innerHTML = '';
+        var q = null;
+        if (it.length > 8) {
+          q = document.createElement('input'); q.type = 'search'; q.className = 'msx-q'; q.placeholder = 'Buscar…';
+          q.setAttribute('aria-label', 'Buscar nas opções'); p.appendChild(q);
+        }
+        var act = document.createElement('div'); act.className = 'msx-act';
+        var bt = document.createElement('button'); bt.type = 'button'; bt.textContent = 'Marcar todos';
+        var bl = document.createElement('button'); bl.type = 'button'; bl.textContent = 'Limpar';
+        var cnt = document.createElement('span');
+        act.appendChild(bt); act.appendChild(bl); act.appendChild(cnt); p.appendChild(act);
+        var lista = document.createElement('div'); lista.className = 'msx-list'; lista.setAttribute('role', 'listbox');
+        lista.setAttribute('aria-multiselectable', 'true'); p.appendChild(lista);
+        var caixas = [];
+        it.forEach(function (op) {
+          var lb = document.createElement('label'), cb = document.createElement('input');
+          cb.type = 'checkbox'; cb.value = op.value; cb.checked = o.set.indexOf(op.value) >= 0; cb.disabled = op.disabled;
+          var sp = document.createElement('span'); sp.textContent = txt(op);
+          lb.appendChild(cb); lb.appendChild(sp); lista.appendChild(lb); caixas.push(cb);
+        });
+        if (!it.length) { var v = document.createElement('div'); v.className = 'msx-vazio'; v.textContent = 'Sem opções.'; lista.appendChild(v); }
+        function conta() { var n = o.set.length; cnt.textContent = n && n < it.length ? n + ' de ' + it.length : 'Todos'; }
+        conta();
+        lista.addEventListener('change', function () {
+          o.set = caixas.filter(function (c) { return c.checked; }).map(function (c) { return c.value; });
+          conta(); mudou();
+        });
+        bt.addEventListener('click', function () {
+          caixas.forEach(function (c) { if (!c.parentNode.hidden && !c.disabled) c.checked = true; });
+          o.set = caixas.filter(function (c) { return c.checked; }).map(function (c) { return c.value; });
+          conta(); mudou();
+        });
+        bl.addEventListener('click', function () {
+          caixas.forEach(function (c) { c.checked = false; });
+          o.set = []; conta(); mudou();
+        });
+        if (q) q.addEventListener('input', function () {
+          var t = q.value.trim().toLowerCase();
+          caixas.forEach(function (c) { c.parentNode.hidden = t && c.parentNode.textContent.toLowerCase().indexOf(t) < 0; });
+        });
+        return q || caixas[0] || bt;
+      }
+      function abrir() {
+        if (sel.disabled) return;
+        if (aberto === o) { fechar(); return; }
+        fechar();
+        var foco = desenhar();
+        o.pop.hidden = false; aberto = o; sel.setAttribute('aria-expanded', 'true');
+        posicionar(o);
+        if (foco && foco.focus) foco.focus({ preventScroll: true });
+      }
+      sel.addEventListener('mousedown', function (e) { if (e.button !== 0) return; e.preventDefault(); sel.focus(); abrir(); });
+      sel.addEventListener('touchstart', function (e) { e.preventDefault(); sel.focus(); abrir(); }, { passive: false });
+      sel.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter' || e.key === ' ' || e.key === 'ArrowDown' || e.key === 'ArrowUp' || e.key === 'F4') { e.preventDefault(); abrir(); }
+        else if (e.key.length === 1 || e.key === 'Home' || e.key === 'End' || e.key === 'PageDown' || e.key === 'PageUp') e.preventDefault();
+      });
+      mostrar();
+      return o;
+    };
+  })();
+
+  </script>
   <link rel="stylesheet" href="../../../assets/css/dashboard.css" />
   <link rel="icon" type="image/png" href="../../../assets/images/favicon.png" />
   <link rel="apple-touch-icon" href="../../../assets/images/apple-touch-icon.png" />
@@ -473,6 +667,7 @@ function populateSelect(id, values, field){
     opt.value = v; opt.textContent = v;
     sel.appendChild(opt);
   });
+  msx(sel);
   sel.addEventListener('change', ()=>{ state[field] = sel.value; state.page = 0; render(); });
 }
 
@@ -517,11 +712,11 @@ function initFilters(){
 
 function getFiltered(){
   return RECORDS.filter(r=>{
-    if(state.tipo && r.tipo!==state.tipo) return false;
-    if(state.subtipo && r.subtipo!==state.subtipo) return false;
-    if(state.periodo && r.periodo!==state.periodo) return false;
-    if(state.rua && r.rua!==state.rua) return false;
-    if(state.data && r.data!==state.data) return false;
+    if(!msxIn(state.tipo, r.tipo)) return false;
+    if(!msxIn(state.subtipo, r.subtipo)) return false;
+    if(!msxIn(state.periodo, r.periodo)) return false;
+    if(!msxIn(state.rua, r.rua)) return false;
+    if(!msxIn(state.data, r.data)) return false;
     if(state.search){
       const hay = (r.rua+' '+r.tipo+' '+r.subtipo+' '+r.periodo).toLowerCase();
       if(!hay.includes(state.search)) return false;

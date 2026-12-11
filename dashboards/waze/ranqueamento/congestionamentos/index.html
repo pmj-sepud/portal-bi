@@ -25,6 +25,200 @@
   .num{font-variant-numeric:tabular-nums}
   @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
   </style>
+  <script>
+  /* msx: transforma um <select> de escolha unica em selecao multipla (lista com caixas de marcar),
+     mantendo o visual do proprio select. O painel continua lendo/escrevendo select.value:
+     - leitura: '' (ou o valor "todos" do select) quando nada ou tudo marcado; senao os valores unidos por '|'
+     - escrita: aceita o valor "todos", um valor unico ou varios unidos por '|'
+     Use msxIn(filtro, valor) para testar se um registro passa no filtro e msxList(filtro) para obter a lista.
+     Mobilidade Hub · 11/12/2026 */
+  (function () {
+    if (window.msx) return;
+    var NV = Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, 'value');
+    var TODOS = { '': 1, 'all': 1, 'todos': 1, '-1': 1 };
+    window.msxIn = function (f, v) {
+      if (f == null) return true;
+      f = String(f);
+      if (TODOS[f]) return true;
+      return f.split('|').indexOf(String(v)) >= 0;
+    };
+    window.msxList = function (f) {
+      if (f == null) return [];
+      f = String(f);
+      return TODOS[f] ? [] : f.split('|');
+    };
+    var st = document.createElement('style');
+    st.textContent =
+      '.msx-pop{position:absolute;z-index:4000;background:#fff;color:#16203a;border:1px solid #cfd3dc;border-radius:6px;' +
+      'box-shadow:0 10px 28px rgba(15,25,50,.22);padding:8px;display:flex;flex-direction:column;gap:6px;font-size:13.5px;line-height:1.3;' +
+      'min-width:230px;max-width:min(380px,calc(100vw - 16px));box-sizing:border-box;text-align:left}' +
+      '.msx-pop[hidden]{display:none}' +
+      '.msx-pop *{box-sizing:border-box;font-family:inherit}' +
+      '.msx-q{width:100%;padding:7px 9px;border:1px solid #cfd3dc;border-radius:4px;font-size:13px;color:#16203a;background:#fff}' +
+      '.msx-act{display:flex;gap:14px;align-items:center;padding:0 2px}' +
+      '.msx-act button{background:none;border:0;padding:2px 0;color:#33449a;font-weight:600;font-size:12.5px;cursor:pointer;min-height:24px}' +
+      '.msx-act span{margin-left:auto;color:#6b7389;font-size:12px}' +
+      '.msx-list{max-height:290px;overflow:auto;display:flex;flex-direction:column;border-top:1px solid #eceef3;padding-top:4px}' +
+      '.msx-list label{display:flex;gap:8px;align-items:flex-start;padding:6px;border-radius:4px;cursor:pointer;font-weight:500;' +
+      'color:#16203a;text-transform:none;letter-spacing:0;font-size:13.5px;margin:0}' +
+      '.msx-list label:hover{background:#eef0f5}' +
+      '.msx-list label[hidden]{display:none}' +
+      '.msx-list input{margin:1px 0 0;flex:none;width:16px;height:16px;accent-color:#1f2d6b}' +
+      '.msx-vazio{color:#6b7389;font-size:12.5px;padding:6px}' +
+      'select.msx-on{font-weight:600}';
+    (document.head || document.documentElement).appendChild(st);
+
+    var aberto = null;
+    function fechar() { if (aberto) { aberto.pop.hidden = true; aberto.sel.setAttribute('aria-expanded', 'false'); aberto = null; } }
+    document.addEventListener('pointerdown', function (e) {
+      if (aberto && !aberto.pop.contains(e.target) && e.target !== aberto.sel) fechar();
+    }, true);
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && aberto) { var s = aberto.sel; fechar(); s.focus(); }
+    });
+    window.addEventListener('resize', fechar);
+    window.addEventListener('scroll', function (e) {
+      if (aberto && !aberto.pop.contains(e.target)) posicionar(aberto);
+    }, true);
+
+    function posicionar(o) {
+      var r = o.sel.getBoundingClientRect(), p = o.pop;
+      p.style.minWidth = Math.max(230, r.width) + 'px';
+      var w = p.offsetWidth, x = r.left + window.scrollX;
+      if (r.left + w > window.innerWidth - 8) x = Math.max(8, r.right - w) + window.scrollX;
+      var y = r.bottom + 4 + window.scrollY;
+      var h = p.offsetHeight;
+      if (r.bottom + 4 + h > window.innerHeight - 8 && r.top - 4 - h > 8) y = r.top - 4 - h + window.scrollY;
+      p.style.left = x + 'px'; p.style.top = y + 'px';
+    }
+
+    window.msx = function (sel, opt) {
+      if (!sel || sel._msx) return sel && sel._msx;
+      opt = opt || {};
+      var allV = opt.all != null ? String(opt.all) : '';
+      var o = { sel: sel, set: [], pop: document.createElement('div') };
+      sel._msx = o;
+      o.pop.className = 'msx-pop'; o.pop.hidden = true; o.pop.setAttribute('role', 'dialog');
+      o.pop.setAttribute('aria-label', opt.nome || sel.getAttribute('aria-label') || 'Selecionar opções');
+      document.body.appendChild(o.pop);
+      sel.setAttribute('aria-haspopup', 'listbox'); sel.setAttribute('aria-expanded', 'false');
+
+      function itens() {
+        var a = [], os = sel.options;
+        for (var i = 0; i < os.length; i++) if (os[i].value !== allV) a.push(os[i]);
+        return a;
+      }
+      function optTodos() {
+        var os = sel.options;
+        for (var i = 0; i < os.length; i++) if (os[i].value === allV) return os[i];
+        var n = document.createElement('option'); n.value = allV; n.dataset.msxAuto = '1';
+        n.textContent = opt.todos || 'Todos'; sel.insertBefore(n, sel.firstChild);
+        return n;
+      }
+      function txt(op) { return op.dataset.msxT != null ? op.dataset.msxT : op.textContent; }
+      function escolhidos() {
+        var it = itens(), a = [];
+        for (var i = 0; i < it.length; i++) if (o.set.indexOf(it[i].value) >= 0) a.push(it[i]);
+        return a;
+      }
+      function mostrar() {
+        var it = itens(), ch = escolhidos(), ao = optTodos();
+        if (ao.dataset.msxT == null) ao.dataset.msxT = ao.textContent;
+        o.set = ch.map(function (x) { return x.value; });
+        var t;
+        if (!ch.length || ch.length === it.length) t = ao.dataset.msxT;
+        else if (ch.length === 1) t = txt(ch[0]);
+        else t = ch.length + ' selecionados';
+        if (ao.textContent !== t) ao.textContent = t;
+        NV.set.call(sel, allV);
+        var on = ch.length > 0 && ch.length < it.length;
+        sel.classList.toggle('msx-on', on);
+        sel.title = on ? ch.map(txt).join(', ') : '';
+      }
+      o.mostrar = mostrar;
+      var ini = NV.get.call(sel);
+      o.set = ini === allV || TODOS[ini] ? [] : ini.split('|');
+      Object.defineProperty(sel, 'value', {
+        configurable: true,
+        get: function () {
+          var it = itens(), ch = escolhidos();
+          if (!ch.length || ch.length === it.length) return allV;
+          return ch.map(function (x) { return x.value; }).join('|');
+        },
+        set: function (v) {
+          v = v == null ? '' : String(v);
+          o.set = (v === allV || TODOS[v]) ? [] : v.split('|');
+          mostrar();
+        }
+      });
+      new MutationObserver(function () { mostrar(); }).observe(sel, { childList: true });
+
+      function mudou() { mostrar(); sel.dispatchEvent(new Event('change', { bubbles: true })); }
+      function desenhar() {
+        var it = itens(), p = o.pop;
+        p.innerHTML = '';
+        var q = null;
+        if (it.length > 8) {
+          q = document.createElement('input'); q.type = 'search'; q.className = 'msx-q'; q.placeholder = 'Buscar…';
+          q.setAttribute('aria-label', 'Buscar nas opções'); p.appendChild(q);
+        }
+        var act = document.createElement('div'); act.className = 'msx-act';
+        var bt = document.createElement('button'); bt.type = 'button'; bt.textContent = 'Marcar todos';
+        var bl = document.createElement('button'); bl.type = 'button'; bl.textContent = 'Limpar';
+        var cnt = document.createElement('span');
+        act.appendChild(bt); act.appendChild(bl); act.appendChild(cnt); p.appendChild(act);
+        var lista = document.createElement('div'); lista.className = 'msx-list'; lista.setAttribute('role', 'listbox');
+        lista.setAttribute('aria-multiselectable', 'true'); p.appendChild(lista);
+        var caixas = [];
+        it.forEach(function (op) {
+          var lb = document.createElement('label'), cb = document.createElement('input');
+          cb.type = 'checkbox'; cb.value = op.value; cb.checked = o.set.indexOf(op.value) >= 0; cb.disabled = op.disabled;
+          var sp = document.createElement('span'); sp.textContent = txt(op);
+          lb.appendChild(cb); lb.appendChild(sp); lista.appendChild(lb); caixas.push(cb);
+        });
+        if (!it.length) { var v = document.createElement('div'); v.className = 'msx-vazio'; v.textContent = 'Sem opções.'; lista.appendChild(v); }
+        function conta() { var n = o.set.length; cnt.textContent = n && n < it.length ? n + ' de ' + it.length : 'Todos'; }
+        conta();
+        lista.addEventListener('change', function () {
+          o.set = caixas.filter(function (c) { return c.checked; }).map(function (c) { return c.value; });
+          conta(); mudou();
+        });
+        bt.addEventListener('click', function () {
+          caixas.forEach(function (c) { if (!c.parentNode.hidden && !c.disabled) c.checked = true; });
+          o.set = caixas.filter(function (c) { return c.checked; }).map(function (c) { return c.value; });
+          conta(); mudou();
+        });
+        bl.addEventListener('click', function () {
+          caixas.forEach(function (c) { c.checked = false; });
+          o.set = []; conta(); mudou();
+        });
+        if (q) q.addEventListener('input', function () {
+          var t = q.value.trim().toLowerCase();
+          caixas.forEach(function (c) { c.parentNode.hidden = t && c.parentNode.textContent.toLowerCase().indexOf(t) < 0; });
+        });
+        return q || caixas[0] || bt;
+      }
+      function abrir() {
+        if (sel.disabled) return;
+        if (aberto === o) { fechar(); return; }
+        fechar();
+        var foco = desenhar();
+        o.pop.hidden = false; aberto = o; sel.setAttribute('aria-expanded', 'true');
+        posicionar(o);
+        if (foco && foco.focus) foco.focus({ preventScroll: true });
+      }
+      sel.addEventListener('mousedown', function (e) { if (e.button !== 0) return; e.preventDefault(); sel.focus(); abrir(); });
+      sel.addEventListener('touchstart', function (e) { e.preventDefault(); sel.focus(); abrir(); }, { passive: false });
+      sel.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter' || e.key === ' ' || e.key === 'ArrowDown' || e.key === 'ArrowUp' || e.key === 'F4') { e.preventDefault(); abrir(); }
+        else if (e.key.length === 1 || e.key === 'Home' || e.key === 'End' || e.key === 'PageDown' || e.key === 'PageUp') e.preventDefault();
+      });
+      mostrar();
+      return o;
+    };
+  })();
+
+  </script>
   <link rel="stylesheet" href="../../../../assets/css/dashboard.css" />
 <link rel="icon" type="image/png" href="../../../../assets/images/favicon.png" />
   <link rel="apple-touch-icon" href="../../../../assets/images/apple-touch-icon.png" />
@@ -282,13 +476,14 @@ const MES=['janeiro','fevereiro','março','abril','maio','junho','julho','agosto
 const PERH={Madrugada:'0h–5h',Manhã:'6h–11h',Tarde:'12h–17h',Noite:'18h–23h'};
 const SEV=['Leve','Moderado','Grave'],SEVC=['var(--leve)','var(--mod)','var(--grave)'],sevOf=l=>l<=1?0:l===2?1:2;
 let D,R,dInfo,WEEKS,NONAME,mapRows=[],rankKey='n',rankList=[],hlSt=null,evoMode='dia';
-const st={wk:-1,day:-1,per:-1,sev:-1,street:-1};
+const st={wk:[],day:[],per:[],sev:[],street:[]};
+const lst=v=>msxList(v).map(Number);
 const tip=$('tip');
 function showTip(e,h){tip.innerHTML=h;tip.style.opacity=1;const w=tip.offsetWidth,hh=tip.offsetHeight;let x=e.clientX+14,y=e.clientY+14;if(x+w>innerWidth-8)x=e.clientX-w-14;if(y+hh>innerHeight-8)y=e.clientY-hh-14;tip.style.left=x+'px';tip.style.top=y+'px'}
 document.addEventListener('mousemove',e=>{const t=e.target.closest&&e.target.closest('[data-tip]');t?showTip(e,t.getAttribute('data-tip')):tip.style.opacity=0});
 function agg(rows,key){const m=new Map();for(const r of rows){const k=key(r);let o=m.get(k);if(!o){o={k,n:0,dl:0,sp:0,len:0,g:0,hrs:new Array(24).fill(0)};m.set(k,o)}o.n++;o.dl+=r.dl;o.sp+=r.sp;o.len+=r.len;o.hrs[r.h]++;if(r.sv===2)o.g++}for(const o of m.values()){o.adl=o.dl/o.n;o.asp=o.sp/o.n;o.gp=o.g/o.n;o.pk=o.hrs.indexOf(Math.max(...o.hrs))}return m}
-function daySet(){if(st.day>=0)return new Set([st.day]);if(st.wk>=0)return new Set(WEEKS[st.wk].days);return null}
-const filt=(o={})=>{const ds=o.noDay?null:daySet();return R.filter(r=>(!ds||ds.has(r.d))&&(st.per<0||r.p===st.per)&&(st.sev<0||r.sv===st.sev)&&(o.noSt||st.street<0||r.s===st.street))};
+function daySet(){if(st.day.length)return new Set(st.day);if(st.wk.length)return new Set(st.wk.flatMap(w=>WEEKS[w].days));return null}
+const filt=(o={})=>{const ds=o.noDay?null:daySet();return R.filter(r=>(!ds||ds.has(r.d))&&(!st.per.length||st.per.includes(r.p))&&(!st.sev.length||st.sev.includes(r.sv))&&(o.noSt||!st.street.length||st.street.includes(r.s)))};
 
 const ICON={car:'<path d="M5 17h14M6 17v2M18 17v2M4 13l2-5h12l2 5v4H4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="8" cy="14" r="1.3" fill="currentColor"/><circle cx="16" cy="14" r="1.3" fill="currentColor"/>',
  clock:'<circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 7v5l3 2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
@@ -366,8 +561,8 @@ function renderSev(rows){
 }
 function renderBars(){
   const rows=filt({noSt:true}).filter(r=>r.s!==NONAME);const L=[...agg(rows,r=>r.s).values()].sort((a,b)=>b.n-a.n).slice(0,8);const mx=Math.max(...L.map(o=>o.n),1);
-  $('bars').innerHTML=L.length?L.map(o=>`<button type="button" class="br${o.k===st.street?' on':''}" data-s="${o.k}" data-tip="<b>${esc(D.streets[o.k])}</b><br>${nf(o.n)} alertas · atraso médio ${fMin(o.adl)}<br>Tempo perdido: ${fH(o.dl)} · pico às ${o.pk}h"><span class="nm">${esc(D.streets[o.k])}</span><span class="tr"><span class="bx" style="width:${o.n/mx*78}%"></span><span class="vv">${nf(o.n)}</span></span></button>`).join(''):'<p class="hint">Sem ruas para os filtros escolhidos.</p>';
-  $('bars').querySelectorAll('.br').forEach(b=>b.onclick=()=>{const k=+b.dataset.s;st.street=st.street===k?-1:k;update()});
+  $('bars').innerHTML=L.length?L.map(o=>`<button type="button" class="br${st.street.includes(o.k)?' on':''}" data-s="${o.k}" data-tip="<b>${esc(D.streets[o.k])}</b><br>${nf(o.n)} alertas · atraso médio ${fMin(o.adl)}<br>Tempo perdido: ${fH(o.dl)} · pico às ${o.pk}h"><span class="nm">${esc(D.streets[o.k])}</span><span class="tr"><span class="bx" style="width:${o.n/mx*78}%"></span><span class="vv">${nf(o.n)}</span></span></button>`).join(''):'<p class="hint">Sem ruas para os filtros escolhidos.</p>';
+  $('bars').querySelectorAll('.br').forEach(b=>b.onclick=()=>{const k=+b.dataset.s;st.street=st.street.length===1&&st.street[0]===k?[]:[k];update()});
 }
 
 const RC=[['Alertas','n',o=>nf(o.n)],['Atraso méd.','adl',o=>fMin(o.adl)],['Tempo perdido','dl',o=>fH(o.dl)],['Graves','gp',o=>fPct(o.gp)]];
@@ -426,12 +621,13 @@ const roMap=new ResizeObserver(redraw);roMap.observe(mapEl);
 
 // filters
 function opt(sel,items){sel.innerHTML=items.map(([v,t])=>`<option value="${v}">${esc(t)}</option>`).join('')}
-function syncUI(){$('fWk').value=st.wk;$('fDay').value=st.day;$('fPer').value=st.per;$('fSev').value=st.sev;$('fSt').value=st.street;
-  const p=[st.day>=0?dInfo[st.day].lab:st.wk>=0?`${WEEKS[st.wk].name} (${WEEKS[st.wk].range})`:'todos os dias',st.per>=0?D.pers[st.per].toLowerCase():'todos os períodos',st.sev>=0?SEV[st.sev].toLowerCase():'todas as severidades',st.street>=0?esc(D.streets[st.street]):'todas as ruas'];
+function syncUI(){const J=a=>a.length?a.join('|'):'-1';$('fWk').value=J(st.wk);$('fDay').value=J(st.day);$('fPer').value=J(st.per);$('fSev').value=J(st.sev);$('fSt').value=J(st.street);
+  const LS=(a,f,todos,um)=>!a.length?todos:a.length>3?a.length+' '+um:a.map(f).join(', ');
+  const p=[st.day.length?LS(st.day,i=>dInfo[i].lab,'','dias'):LS(st.wk,w=>`${WEEKS[w].name} (${WEEKS[w].range})`,'todos os dias','semanas'),LS(st.per,i=>D.pers[i].toLowerCase(),'todos os períodos','períodos'),LS(st.sev,i=>SEV[i].toLowerCase(),'todas as severidades','severidades'),LS(st.street,i=>esc(D.streets[i]),'todas as ruas','ruas')];
   $('state').innerHTML='Exibindo: <b>'+p.join(' · ')+'</b>'}
 function update(){syncUI();const rows=filt();mapRows=rows;renderKPIs(rows);renderHL(rows);drawEvo();renderPer(rows);renderSev(rows);renderBars();renderRank(rows);renderWd();drawMap()}
 
-$('reset').onclick=()=>{Object.assign(st,{wk:-1,day:-1,per:-1,sev:-1,street:-1});update()};
+$('reset').onclick=()=>{Object.assign(st,{wk:[],day:[],per:[],sev:[],street:[]});update()};
 
 $('hl').innerHTML='<div><b>Carregando</b><span id="prog">baixando os dados…</span></div>';
 Promise.resolve(JSON.parse(document.getElementById('data').textContent)).then(data=>{
@@ -448,11 +644,12 @@ Promise.resolve(JSON.parse(document.getElementById('data').textContent)).then(da
   opt($('fSev'),[[-1,'Todas'],...SEV.map((s,i)=>[i,s])]);
   const top=[...agg(R.filter(r=>r.s!==NONAME),r=>r.s).values()].sort((a,b)=>b.n-a.n).slice(0,60).sort((a,b)=>D.streets[a.k].localeCompare(D.streets[b.k],'pt-BR'));
   opt($('fSt'),[[-1,'Todas'],...top.map(o=>[o.k,D.streets[o.k]])]);
-  $('fWk').onchange=e=>{st.wk=+e.target.value;if(st.wk>=0&&st.day>=0&&!WEEKS[st.wk].days.includes(st.day))st.day=-1;update()};
-  $('fDay').onchange=e=>{st.day=+e.target.value;if(st.day>=0)st.wk=-1;update()};
-  $('fPer').onchange=e=>{st.per=+e.target.value;update()};
-  $('fSev').onchange=e=>{st.sev=+e.target.value;update()};
-  $('fSt').onchange=e=>{st.street=+e.target.value;update()};
+  ['fWk','fDay','fPer','fSev','fSt'].forEach(id=>msx($(id),{all:'-1'}));
+  $('fWk').onchange=e=>{st.wk=lst(e.target.value);if(st.wk.length&&st.day.length){const ok=new Set(st.wk.flatMap(w=>WEEKS[w].days));st.day=st.day.filter(d=>ok.has(d))}update()};
+  $('fDay').onchange=e=>{st.day=lst(e.target.value);if(st.day.length)st.wk=[];update()};
+  $('fPer').onchange=e=>{st.per=lst(e.target.value);update()};
+  $('fSev').onchange=e=>{st.sev=lst(e.target.value);update()};
+  $('fSt').onchange=e=>{st.street=lst(e.target.value);update()};
   update();
 }).catch(err=>{$('hl').innerHTML='<div><b>Erro</b><span>Não foi possível carregar os dados. Recarregue a página.</span></div>'});
 new MutationObserver(()=>{lut=null;drawMap()}).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});

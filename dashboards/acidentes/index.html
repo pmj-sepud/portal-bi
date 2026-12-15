@@ -172,6 +172,9 @@
   .filters .fstatus .btn{margin-left:0;order:-1;background:var(--navy);color:#fff;border:0;border-radius:4px;min-height:42px;font-size:14px}
   .filters .fstatus .btn:hover{background:var(--navy2);color:#fff}
   .fbar{height:6px;width:50%;background:var(--grn);margin:-6px auto -22px;border-radius:2px 2px 0 0}
+
+  /* coluna de filtros com rolagem propria (15/12/2026) */
+  @media(min-width:1101px){.filters{max-height:calc(100vh - 24px);overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin}.filters>*{flex:none}}
   </style>
   <link rel="stylesheet" href="../../assets/css/dashboard.css" />
   <link rel="icon" type="image/png" href="../../assets/images/favicon.png" />
@@ -329,6 +332,21 @@ const dayOf=s=>s?Math.round((Date.parse(s+'T00:00:00Z')-BASE)/DAY):null;
 const $=id=>document.getElementById(id);
 // filtro de múltipla escolha: caixa com lista de opções marcáveis (nenhuma marcada = Todos)
 const MS={};
+// todas marcadas = sem filtro, exceto em f-bike: ali as opcoes nao cobrem a base (a maioria nao e eletrico)
+const tudoMs=st=>st.el.id!=='f-bike'&&st.sel.size===st.opts.length;
+// lista do filtro com posicao fixa: nao e cortada pela rolagem da coluna e fica sempre dentro da tela
+let POPAB=null;
+function posPop(btn,pop,lista){
+  POPAB=[btn,pop,lista];const r=btn.getBoundingClientRect(),s=pop.style;
+  lista.style.maxHeight='';s.position='fixed';s.margin='0';s.right='auto';s.width='max-content';s.minWidth=Math.max(r.width,230)+'px';s.maxWidth='min(340px,calc(100vw - 16px))';
+  const ab=innerHeight-r.bottom-12,ac=r.top-12,cima=pop.offsetHeight>ab&&ac>ab,esp=cima?ac:ab,resto=pop.offsetHeight-lista.offsetHeight;
+  lista.style.maxHeight=Math.max(90,Math.min(280,esp-resto))+'px';
+  s.top=cima?'auto':(r.bottom+4)+'px';s.bottom=cima?(innerHeight-r.top+4)+'px':'auto';
+  const w=pop.offsetWidth;s.left=Math.max(8,Math.min(r.left+w>innerWidth-8?r.right-w:r.left,innerWidth-w-8))+'px';
+}
+function reposPop(e){if(!POPAB||POPAB[1].hidden||(e&&e.target.nodeType===1&&POPAB[1].contains(e.target)))return;
+  const r=POPAB[0].getBoundingClientRect();if(r.bottom<0||r.top>innerHeight){POPAB[1].hidden=true;POPAB[0].setAttribute('aria-expanded','false');return}posPop(...POPAB);}
+addEventListener('scroll',reposPop,true);addEventListener('resize',()=>reposPop());
 const esc=t=>String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');
 const semAc=t=>String(t).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
 function fill(el,opts,cfg={}){
@@ -338,7 +356,7 @@ function fill(el,opts,cfg={}){
     `<div class="ms-acts"><span class="ms-n"></span><span class="ms-btns"><button type="button" class="ms-all">Marcar todos</button><button type="button" class="ms-clr">Limpar seleção</button></span></div><div class="ms-list" role="group"></div></div>`;
   const btn=el.querySelector('.ms-btn'),pop=el.querySelector('.ms-pop');
   btn.addEventListener('click',()=>{const open=pop.hidden;closeMs();if(!open)return;pop.hidden=false;btn.setAttribute('aria-expanded','true');
-    el.parentNode.classList.toggle('right',el.getBoundingClientRect().left+340>innerWidth);drawMs(st);(pop.querySelector('.ms-q')||pop.querySelector('.ms-list input'))?.focus();});
+    drawMs(st);posPop(btn,pop,pop.querySelector('.ms-list'));(pop.querySelector('.ms-q')||pop.querySelector('.ms-list input'))?.focus();});
   pop.querySelector('.ms-clr').addEventListener('click',()=>{st.sel.clear();drawMs(st);render();});
   pop.querySelector('.ms-all').addEventListener('click',()=>{const qn=semAc(st.q.trim());st.opts.forEach(([v,l])=>{if(!qn||semAc(l).includes(qn))st.sel.add(String(v));});drawMs(st);render();});
   const q=pop.querySelector('.ms-q');if(q)q.addEventListener('input',()=>{st.q=q.value;drawMs(st);});
@@ -357,10 +375,10 @@ function drawMs(st,soContador){
 }
 function closeMs(){for(const st of Object.values(MS)){const p=st.el.querySelector('.ms-pop');if(!p.hidden){p.hidden=true;st.el.querySelector('.ms-btn').setAttribute('aria-expanded','false');}}}
 function syncMs(st){const b=st.el.querySelector('.ms-btn'),n=st.sel.size;
-  const tudo=n===st.opts.length;
+  const tudo=tudoMs(st);
   $(st.el.id+'-tx').textContent=n===0||tudo?'Todos':n===1?st.lab.get([...st.sel][0]):`${n} selecionados`;
   b.classList.toggle('on',n>0&&!tudo);b.title=n?[...st.sel].map(v=>st.lab.get(v)).join(', '):'';}
-const msVals=id=>{const s=MS[id].sel;return s.size&&s.size<MS[id].opts.length?new Set([...s].map(v=>v==='any'?v:+v)):null;};
+const msVals=id=>{const s=MS[id].sel;return s.size&&!tudoMs(MS[id])?new Set([...s].map(v=>v==='any'?v:+v)):null;};
 document.addEventListener('click',e=>{if(!e.target.closest('.ms'))closeMs();});
 document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;const o=Object.values(MS).find(st=>!st.el.querySelector('.ms-pop').hidden);if(o){closeMs();o.el.querySelector('.ms-btn').focus();}});
 fill($('f-ano'),YEARS.map(y=>[y,y===LASTY?`${y} (até ${MES[LASTM-1].toLowerCase()})`:y]));
@@ -460,7 +478,7 @@ function render(){
   }
   const vit=idx.length;
   // resumo filtros
-  const act=[];const lab=(id,n)=>{const st=MS[id];if(!st.sel.size||st.sel.size===st.opts.length)return;const ls=st.opts.filter(([v])=>st.sel.has(String(v))).map(o=>o[1]);act.push(n+': '+(ls.length>4?ls.slice(0,3).join(', ')+` e mais ${ls.length-3}`:ls.join(', ')))};
+  const act=[];const lab=(id,n)=>{const st=MS[id];if(!st.sel.size||tudoMs(st))return;const ls=st.opts.filter(([v])=>st.sel.has(String(v))).map(o=>o[1]);act.push(n+': '+(ls.length>4?ls.slice(0,3).join(', ')+` e mais ${ls.length-3}`:ls.join(', ')))};
   lab('f-ano','Ano');lab('f-mes','Mês');lab('f-dow','Dia');lab('f-per','Período');lab('f-rua','Rua');lab('f-tipo','Tipo');lab('f-bike','Elétricos');lab('f-sexo','Sexo');lab('f-dest','Destino');
   if(F.d0!==null||F.d1!==null)act.push('Data: '+($('f-d0').value?$('f-d0').value.split('-').reverse().join('/'):'início')+' a '+($('f-d1').value?$('f-d1').value.split('-').reverse().join('/'):'fim'));
   $('fsum').innerHTML=act.length?`<b>${act.length} filtro(s) ativo(s):</b> ${act.join(' · ')}`:'Sem filtros: base completa, jan/2016 a nov/2026.';

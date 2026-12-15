@@ -115,6 +115,9 @@
   .filters .ativos:empty{display:none}
   .fbar{height:6px;width:50%;background:var(--grn);margin:-6px auto -22px;border-radius:2px 2px 0 0}
   .maptools button{border-color:var(--navy);color:var(--navy)}
+
+  /* coluna de filtros com rolagem propria (15/12/2026) */
+  @media(min-width:1101px){.filters{max-height:calc(100vh - 24px);overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin}.filters>*{flex:none}}
   </style>
   <link rel="stylesheet" href="../../assets/css/dashboard.css" />
   <!-- Ajuste do wrapper: o dashboard de origem estiliza body/h1/footer globalmente;
@@ -279,7 +282,7 @@ const esc = (s) => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&
 
 const DIAS = ['Domingo','Segunda','Terça','Quarta','Quinta','Sexta','Sábado'];
 const PERIODOS = {madrugada: [0, 5], manha: [6, 11], tarde: [12, 17], noite: [18, 23]};
-ACID.forEach(r => { const [y, m, d] = r.data.split('-').map(Number); r.dow = new Date(Date.UTC(y, m - 1, d)).getUTCDay(); });
+ACID.forEach(r => { const [y, m, d] = r.data.split('-').map(Number); r.dow = new Date(Date.UTC(y, m - 1, d)).getUTCDay(); if (!r.sexo) r.sexo = 'Sem Registro'; });
 const ruaCats = new Map();
 REDE.forEach(r => { if (!ruaCats.has(r.chave_rua)) ruaCats.set(r.chave_rua, new Set()); ruaCats.get(r.chave_rua).add(r.categoria); });
 const posB = new Map(BPOS.map(b => [b.chave_bairro, b]));
@@ -299,6 +302,19 @@ const OPCOES = {
 };
 const ATALHOS = {dia: [['Dias úteis', ['1', '2', '3', '4', '5']], ['Fim de semana', ['6', '0']]]};
 const MS = {};
+// lista do filtro com posicao fixa: nao e cortada pela rolagem da coluna e fica sempre dentro da tela
+let POPAB=null;
+function posPop(btn,pop,lista){
+  POPAB=[btn,pop,lista];const r=btn.getBoundingClientRect(),s=pop.style;
+  lista.style.maxHeight='';s.position='fixed';s.margin='0';s.right='auto';s.width='max-content';s.minWidth=Math.max(r.width,230)+'px';s.maxWidth='min(340px,calc(100vw - 16px))';
+  const ab=innerHeight-r.bottom-12,ac=r.top-12,cima=pop.offsetHeight>ab&&ac>ab,esp=cima?ac:ab,resto=pop.offsetHeight-lista.offsetHeight;
+  lista.style.maxHeight=Math.max(90,Math.min(280,esp-resto))+'px';
+  s.top=cima?'auto':(r.bottom+4)+'px';s.bottom=cima?(innerHeight-r.top+4)+'px':'auto';
+  const w=pop.offsetWidth;s.left=Math.max(8,Math.min(r.left+w>innerWidth-8?r.right-w:r.left,innerWidth-w-8))+'px';
+}
+function reposPop(e){if(!POPAB||POPAB[1].hidden||(e&&e.target.nodeType===1&&POPAB[1].contains(e.target)))return;
+  const r=POPAB[0].getBoundingClientRect();if(r.bottom<0||r.top>innerHeight){POPAB[1].hidden=true;POPAB[0].setAttribute('aria-expanded','false');return}posPop(...POPAB);}
+addEventListener('scroll',reposPop,true);addEventListener('resize',()=>reposPop());
 let zoomRua = false;
 document.querySelectorAll('.ms').forEach(box => {
   const key = box.dataset.key, ops = OPCOES[key];
@@ -322,7 +338,7 @@ document.querySelectorAll('.ms').forEach(box => {
   });
   pan.appendChild(list);
   if (busca) busca.oninput = () => { const q = busca.value.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase(); list.querySelectorAll('label').forEach(l => l.hidden = q && !l.dataset.t.includes(q)); };
-  btn.onclick = (e) => { e.stopPropagation(); const open = pan.hidden; Object.values(MS).forEach(m => m.pan.hidden = true); pan.hidden = !open; if (open && busca) busca.focus(); };
+  btn.onclick = (e) => { e.stopPropagation(); const open = pan.hidden; Object.values(MS).forEach(m => m.pan.hidden = true); pan.hidden = !open; if (open) posPop(btn, pan, list); if (open && busca) busca.focus(); };
   pan.onclick = (e) => e.stopPropagation();
   box.append(lab, btn, pan);
   function changed() { if (key === 'rua') zoomRua = true; render(); }

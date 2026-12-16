@@ -252,6 +252,7 @@
   <aside class="filters" id="filtros" aria-label="Filtros">
     <h2>Filtros</h2>
     <div class="ms" data-key="veiculo" data-label="Veículo" data-todos="Bicicleta e patinete"></div>
+    <div class="ms" data-key="contra" data-label="Colidiu com" data-todos="Qualquer veículo ou queda"></div>
     <div class="ms" data-key="ano" data-label="Ano" data-todos="Todos os anos"></div>
     <div class="ms" data-key="bairro" data-label="Bairro" data-todos="Todos os bairros" data-busca="1"></div>
     <div class="ms" data-key="rua" data-label="Rua" data-todos="Todas as ruas" data-busca="1"></div>
@@ -290,9 +291,10 @@ const nomeB = new Map(ACID.map(r => [r.chave_bairro, r.bairro]));
 
 // ---- filtros
 // ---- filtros de múltipla escolha
-const S = {veiculo: new Set(), ano: new Set(), bairro: new Set(), rua: new Set(), periodo: new Set(), dia: new Set(), sexo: new Set()};
+const S = {veiculo: new Set(), contra: new Set(), ano: new Set(), bairro: new Set(), rua: new Set(), periodo: new Set(), dia: new Set(), sexo: new Set()};
 const OPCOES = {
   veiculo: ['Bicicleta elétrica', 'Patinete elétrico', 'Não especificado (bike/patinete)'].map(v => [v, v]),
+  contra: [...ACID.reduce((m, r) => m.set(r.contraparte, (m.get(r.contraparte) || 0) + 1), new Map()).entries()].sort((a, b) => b[1] - a[1]).map(([c]) => [c, c === 'Queda' ? 'Queda (sem colisão)' : c]),
   ano: [...new Set(ACID.map(r => String(r.ano)))].sort().map(a => [a, a]),
   bairro: [...nomeB.entries()].sort((a, b) => a[1].localeCompare(b[1], 'pt-BR')),
   rua: [...new Set(ACID.map(r => r.logradouro))].sort((a, b) => a.localeCompare(b, 'pt-BR')).map(r => [r, r]),
@@ -356,7 +358,7 @@ function periodoDe(h) { if (h == null) return null; return h < 6 ? 'madrugada' :
 const has = (key, v) => !S[key].size || S[key].has(v);
 
 function filtrar(semBairro) {
-  return ACID.filter(r => has('veiculo', r.veiculo) && has('ano', String(r.ano)) && (semBairro || has('bairro', r.chave_bairro))
+  return ACID.filter(r => has('veiculo', r.veiculo) && has('contra', r.contraparte) && has('ano', String(r.ano)) && (semBairro || has('bairro', r.chave_bairro))
     && has('rua', r.logradouro) && has('periodo', periodoDe(r.hora)) && has('dia', String(r.dow)) && has('sexo', r.sexo));
 }
 const countBy = (rows, f) => { const m = new Map(); rows.forEach(r => { const k = f(r); m.set(k, (m.get(k) || 0) + 1); }); return m; };

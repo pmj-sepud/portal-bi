@@ -295,6 +295,7 @@
   <div class="fl"><span id="f-dow-lb">Dia da semana</span><div class="ms" id="f-dow"></div></div>
   <div class="fl"><span id="f-per-lb">Período do dia</span><div class="ms" id="f-per"></div></div>
   <div class="fl"><span id="f-rua-lb">Rua</span><div class="ms" id="f-rua"></div></div>
+  <div class="fl"><span id="f-veic-lb">Veículo envolvido</span><div class="ms" id="f-veic"></div></div>
   <div class="fl"><span id="f-tipo-lb">Tipo de colisão</span><div class="ms" id="f-tipo"></div></div>
   <div class="fl"><span id="f-bike-lb">Bicicletas e patinetes elétricos</span><div class="ms" id="f-bike"></div></div>
   <div class="fl"><span id="f-sexo-lb">Sexo</span><div class="ms" id="f-sexo"></div></div>
@@ -387,6 +388,15 @@ fill($('f-dow'),DOW.map((d,i)=>[i,d]));
 fill($('f-per'),PER.map((p,i)=>[i,p]));
 const cnt=(k)=>{const a=new Array(Dct[k].length).fill(0);C[k].forEach(v=>a[v]++);return a};
 const ct=cnt('t'), ce=cnt('e');
+// veiculos envolvidos, separados do tipo de colisao ("Carro x Moto" -> Carro e Moto)
+const VEIC=['Carro','Moto','Bicicleta','Caminhão','Ônibus','Bicicleta elétrica','Patinete elétrico','Bicicleta ou patinete elétrico (não especificado)','Pedestre','Trem','Carroça','Retroescavadeira','Cadeira de rodas','Veículo não identificado'];
+const VEIC_T=Dct.t.map(t=>{const s=new Set();
+  t.replace(/^Queda( de)? /i,'').split(/\s+x\s+/i).forEach(p=>{p=p.trim().toLowerCase();
+    const v=p==='bicicleta / patinete elétrico'?7:p==='patinete elétrico'?6:p==='bicicleta elétrica'?5:p==='bicicleta'?2:p==='carro'?0:p==='moto'?1:p==='caminhão'?3:p==='ônibus'?4:
+      p==='pedestre'?8:p==='trem'?9:p==='carroça'?10:p==='retroescavadeira'?11:p==='cadeira de roda'?12:-1;
+    if(v>=0)s.add(v);});
+  if(!s.size)s.add(13);return [...s];});
+{const cv=new Array(VEIC.length).fill(0);C.t.forEach(t=>VEIC_T[t].forEach(v=>cv[v]++));fill($('f-veic'),VEIC.map((v,i)=>[i,v]).filter(([i])=>cv[i]).sort((a,b)=>cv[b[0]]-cv[a[0]]));}
 fill($('f-tipo'),Dct.t.map((t,i)=>[i,t]).sort((a,b)=>ct[b[0]]-ct[a[0]]));
 const ELET=new Set(Dct.k.map((k,i)=>[k,i]).filter(([k])=>/el[eé]tric/i.test(k)).map(x=>x[1]));
 fill($('f-bike'),[['any','Bicicleta ou patinete elétrico'],...Dct.k.map((k,i)=>[i,k]).filter(([i])=>ELET.has(i))]);
@@ -399,7 +409,7 @@ const F={};
 function readF(){
   const g=id=>$(id).value;
   F.ano=msVals('f-ano'); F.mes=msVals('f-mes'); F.dow=msVals('f-dow'); F.per=msVals('f-per');
-  F.tipo=msVals('f-tipo'); F.bike=msVals('f-bike'); F.sexo=msVals('f-sexo'); F.dest=msVals('f-dest'); F.rua=msVals('f-rua');
+  F.tipo=msVals('f-tipo'); F.veic=msVals('f-veic'); F.bike=msVals('f-bike'); F.sexo=msVals('f-sexo'); F.dest=msVals('f-dest'); F.rua=msVals('f-rua');
   F.d0=dayOf(g('f-d0')); F.d1=dayOf(g('f-d1'));
   Object.values(MS).forEach(syncMs);
   ['f-d0','f-d1'].forEach(id=>$(id).classList.toggle('on',$(id).value!==''));
@@ -407,7 +417,7 @@ function readF(){
 function pass(i,skipTime){
   if(!skipTime){ if(F.ano&&!F.ano.has(Y[i]))return false; if(F.d0!==null&&C.d[i]<F.d0)return false; if(F.d1!==null&&C.d[i]>F.d1)return false; }
   if(F.mes&&!F.mes.has(M[i]))return false; if(F.dow&&!F.dow.has(W[i]))return false; if(F.per&&!F.per.has(P[i]))return false;
-  if(F.rua&&!F.rua.has(C.r[i]))return false; if(F.tipo&&!F.tipo.has(C.t[i]))return false;
+  if(F.rua&&!F.rua.has(C.r[i]))return false; if(F.tipo&&!F.tipo.has(C.t[i]))return false; if(F.veic&&!VEIC_T[C.t[i]].some(v=>F.veic.has(v)))return false;
   if(F.bike){ const k=C.k[i]; if(!(F.bike.has(k)||(F.bike.has('any')&&ELET.has(k))))return false; }
   if(F.sexo&&!F.sexo.has(C.s[i]))return false; if(F.dest&&!F.dest.has(C.e[i]))return false;
   return true;
@@ -479,7 +489,7 @@ function render(){
   const vit=idx.length;
   // resumo filtros
   const act=[];const lab=(id,n)=>{const st=MS[id];if(!st.sel.size||tudoMs(st))return;const ls=st.opts.filter(([v])=>st.sel.has(String(v))).map(o=>o[1]);act.push(n+': '+(ls.length>4?ls.slice(0,3).join(', ')+` e mais ${ls.length-3}`:ls.join(', ')))};
-  lab('f-ano','Ano');lab('f-mes','Mês');lab('f-dow','Dia');lab('f-per','Período');lab('f-rua','Rua');lab('f-tipo','Tipo');lab('f-bike','Elétricos');lab('f-sexo','Sexo');lab('f-dest','Destino');
+  lab('f-ano','Ano');lab('f-mes','Mês');lab('f-dow','Dia');lab('f-per','Período');lab('f-rua','Rua');lab('f-veic','Veículo');lab('f-tipo','Tipo');lab('f-bike','Elétricos');lab('f-sexo','Sexo');lab('f-dest','Destino');
   if(F.d0!==null||F.d1!==null)act.push('Data: '+($('f-d0').value?$('f-d0').value.split('-').reverse().join('/'):'início')+' a '+($('f-d1').value?$('f-d1').value.split('-').reverse().join('/'):'fim'));
   $('fsum').innerHTML=act.length?`<b>${act.length} filtro(s) ativo(s):</b> ${act.join(' · ')}`:'Sem filtros: base completa, jan/2016 a nov/2026.';
 

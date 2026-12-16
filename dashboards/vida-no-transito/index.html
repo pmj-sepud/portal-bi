@@ -431,6 +431,7 @@
       <div><label for="f-ano">Seleção de Data</label><select id="f-ano"></select></div>
       <div><label for="f-res">Residência</label><select id="f-res"></select></div>
       <div><label for="f-cond">Condição da Vítima</label><select id="f-cond"></select></div>
+      <div><label for="f-veic">Veículo envolvido</label><select id="f-veic"></select></div>
       <div><label for="f-tipo">Tipo de Sinistro</label><select id="f-tipo"></select></div>
       <div><label>Idade entre</label><div class="idade"><input id="f-imin" type="number" min="0" max="120" placeholder="0" aria-label="Idade mínima"><input id="f-imax" type="number" min="0" max="120" placeholder="120" aria-label="Idade máxima"></div></div>
       <div><label for="f-fluxo">Fluxo entre as Bases</label><select id="f-fluxo"></select></div>
@@ -462,6 +463,21 @@ const filtroLocal = { valor: '' };
 const filtroCid = { valor: '' };
 
 // ---------- filtros ----------
+// veiculo envolvido pelo CID da causa basica (V01-V99): 2o caractere = meio de transporte da vitima, 3o = com o que colidiu
+const VEICS = ['Moto', 'Carro ou caminhonete', 'Caminhão ou ônibus', 'Bicicleta', 'Pedestre', 'Trem', 'Outros veículos', 'Veículo não especificado'];
+function veicDe(c) {
+  const s = new Set(); if (!c || c[0] !== 'V') { s.add('Veículo não especificado'); return [...s]; }
+  const a = +c[1], b = +c[2];
+  const vit = ['Pedestre', 'Bicicleta', 'Moto', 'Moto', 'Carro ou caminhonete', 'Carro ou caminhonete', 'Caminhão ou ônibus', 'Caminhão ou ônibus', null, 'Outros veículos'][a];
+  if (vit) s.add(vit); else s.add(b >= 7 ? 'Veículo não especificado' : 'Outros veículos');
+  if (a <= 7) {
+    const out = (a === 0 ? ['Pedestre', 'Bicicleta', 'Moto', 'Carro ou caminhonete', 'Caminhão ou ônibus', 'Trem', 'Outros veículos', null, null, 'Veículo não especificado']
+                         : ['Pedestre', 'Bicicleta', 'Moto', 'Carro ou caminhonete', 'Caminhão ou ônibus', 'Trem', 'Outros veículos', null, null, 'Veículo não especificado'])[b];
+    if (out && !(a === 0 && b === 0)) s.add(out);
+  }
+  return [...s];
+}
+DADOS.forEach(r => { r.veics = veicDe(r.causa_bas); });
 function opcoes(sel, todos, valores) {
   const atual = sel.value;
   sel.replaceChildren(new Option(todos, ''), ...valores.map(v => new Option(v, v)));
@@ -472,15 +488,16 @@ opcoes($('#f-ano'), 'Todos', [...new Set(DADOS.map(r => String(r.ano)))].sort())
 opcoes($('#f-res'), 'Todos', ['Joinville', 'Outro município', 'Ignorado'].filter(v => DADOS.some(r => r.residencia === v)));
 opcoes($('#f-cond'), 'Todos', contagem('grupo_vitima'));
 opcoes($('#f-tipo'), 'Todos', contagem('tipo_sinistro'));
+opcoes($('#f-veic'), 'Todos', VEICS.filter(v => DADOS.some(r => r.veics.includes(v))).sort((x, y) => DADOS.filter(r => r.veics.includes(y)).length - DADOS.filter(r => r.veics.includes(x)).length));
 opcoes($('#f-fluxo'), 'Todos', FLUXOS.filter(f => DADOS.some(r => r.fluxo === f)));
-['#f-ano', '#f-res', '#f-cond', '#f-tipo', '#f-fluxo'].forEach(s => msx($(s)));
+['#f-ano', '#f-res', '#f-cond', '#f-veic', '#f-tipo', '#f-fluxo'].forEach(s => msx($(s)));
 
 function filtrar(exceto) {
-  const ano = $('#f-ano').value, res = $('#f-res').value, cond = $('#f-cond').value, tipo = $('#f-tipo').value, flx = $('#f-fluxo').value;
+  const ano = $('#f-ano').value, res = $('#f-res').value, cond = $('#f-cond').value, tipo = $('#f-tipo').value, flx = $('#f-fluxo').value, veic = msxList($('#f-veic').value);
   const imin = $('#f-imin').value === '' ? null : +$('#f-imin').value, imax = $('#f-imax').value === '' ? null : +$('#f-imax').value;
   return DADOS.filter(r =>
     (exceto === 'ano' || msxIn(ano, r.ano)) && msxIn(res, r.residencia) && msxIn(cond, r.grupo_vitima) &&
-    msxIn(tipo, r.tipo_sinistro) && (exceto === 'fluxo' || msxIn(flx, r.fluxo)) &&
+    msxIn(tipo, r.tipo_sinistro) && (!veic.length || r.veics.some(v => veic.includes(v))) && (exceto === 'fluxo' || msxIn(flx, r.fluxo)) &&
     (imin == null || (r.idade != null && r.idade >= imin)) && (imax == null || (r.idade != null && r.idade <= imax)) &&
     (exceto === 'local' || !filtroLocal.valor || r.local_obito === filtroLocal.valor) &&
     (exceto === 'cid' || !filtroCid.valor || r.causa_bas === filtroCid.valor));

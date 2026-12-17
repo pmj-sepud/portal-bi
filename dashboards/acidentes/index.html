@@ -175,6 +175,12 @@
 
   /* coluna de filtros com rolagem propria (15/12/2026) */
   @media(min-width:1101px){.filters{max-height:calc(100vh - 24px);overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin}.filters>*{flex:none}}
+
+  /* periodo dos dados na faixa azul (17/12/2026) */
+  .periodo-faixa{justify-self:end;margin:0;text-align:right;font:500 .9rem/1.35 var(--f-body);color:#fff;max-width:300px}
+  .periodo-faixa span{display:block;font-size:.78rem;opacity:.8;text-transform:uppercase;letter-spacing:.05em}
+  .periodo-faixa b{font-weight:700}
+  @media(max-width:760px){.periodo-faixa{justify-self:start;text-align:left;max-width:none}}
   </style>
   <link rel="stylesheet" href="../../assets/css/dashboard.css" />
   <link rel="icon" type="image/png" href="../../assets/images/favicon.png" />
@@ -233,7 +239,7 @@
   <div class="mark"><svg width="44" height="44" viewBox="0 0 44 44" aria-hidden="true"><rect x="2" y="2" width="40" height="40" rx="8" fill="#fff"/><path d="M22 8 36 32H8Z" fill="#ffc800" stroke="#1f2d6b" stroke-width="2.5" stroke-linejoin="round"/><path d="M14 31l4-6h8l4 6" fill="none" stroke="#1f2d6b" stroke-width="2.2"/><rect x="20.6" y="15" width="2.8" height="8" rx="1.4" fill="#1f2d6b"/></svg>
     <div><b>Bombeiros</b><span>Joinville · SC</span></div></div>
   <h1>SINISTROS DE TRÂNSITO ATENDIDOS PELOS BOMBEIROS · JOINVILLE</h1>
-  <div aria-hidden="true"></div>
+  <p class="periodo-faixa" id="periodo-faixa"></p>
 </header>
 <div class="main3">
 <aside class="kpis" id="kpis" aria-label="Indicadores"></aside>
@@ -605,6 +611,12 @@ $('reset').addEventListener('click',()=>{Object.values(MS).forEach(st=>{st.sel.c
 document.addEventListener('click',e=>{const t=e.target.closest('[data-click]');if(!t)return;const s=MS['f-rua'].sel,v=t.dataset.click;if(s.has(v))s.delete(v);else s.add(v);render();$('f-rua').scrollIntoView({block:'nearest'});});
 document.querySelectorAll('#tbl th').forEach(th=>{const go=()=>{const k=th.dataset.k;if(sortK===k)sortDir*=-1;else{sortK=k;sortDir=k==='rua'?1:-1;}render();};th.addEventListener('click',go);th.addEventListener('keydown',e=>{if(e.key==='Enter')go();});});
 render();
+  // periodo dos dados na faixa azul: usa a linha do portal (e a esconde); fora do portal, calcula pelos dados
+  {const pf=$('periodo-faixa'),lin=document.querySelector('.pbi-periodo-dados');let t;
+   if(lin&&lin.querySelector('strong')){t=lin.querySelector('strong').textContent.trim();lin.hidden=true;}
+   else{const ini=new Date(BASE+C.d.reduce((a,b)=>a<b?a:b,MAXD)*DAY),fim=new Date(BASE+MAXD*DAY),mm=d=>MES[d.getUTCMonth()].toLowerCase()+'/'+d.getUTCFullYear();
+     t=mm(ini)+' a '+mm(fim)+' (último registro em '+fim.toISOString().slice(0,10).split('-').reverse().join('/')+')';}
+   pf.innerHTML='<span>Período dos dados</span>'+t.replace(/^(.*?) \(/,'<b>$1</b> (');}
 })();
 </script>
   </div>

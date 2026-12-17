@@ -81,7 +81,9 @@
       bloco.title = slot.textContent.replace(/\s+/g, ' ').trim();   // troca o texto curto da fonte pelo período
       slot.replaceWith(bloco);
     } else if (h && slot && slot.tagName === 'BUTTON' && h.classList.contains('topbar')) {
-      h.insertBefore(bloco, slot);                                  // faixa com botão no fim
+      h.appendChild(bloco);                                         // faixa com botão: período depois dele, no canto
+    } else if (h && slot && slot.classList.contains('wz-meta')) {
+      bloco.classList.add('escuro'); slot.replaceWith(bloco);       // cabeçalho claro (Comparativo): troca o "Dados de ..."
     } else {
       const nav = document.querySelector('.pbi-chrome-bar nav');
       if (!nav || nav.querySelector('.pbi-chrome-periodo')) return;

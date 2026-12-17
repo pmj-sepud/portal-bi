@@ -76,7 +76,26 @@ def _acidentes(html):          # Acidentes Bombeiros: DATA.base + coluna d (dias
     return base + timedelta(days=min(col)), base + timedelta(days=max(col))
 
 
+
+def _micromobilidade(html):    # Micromobilidade: const ACID = [{"data": "AAAA-MM-DD", ...}]
+    d = _json_apos(html, "const ACID =")
+    return _iso(r["data"] for r in d) if d else None
+
+
+def _vida(html):               # Vida no Transito: const DADOS = [{"dt_obito": "AAAA-MM-DD", ...}]
+    d = _json_apos(html, "const DADOS =")
+    return _iso(r["dt_obito"] for r in d) if d else None
+
+
+def _alagamentos(html):        # Waze Alagamentos: const DATA={"recs":[["AAAA-MM-DD hh:mm:ss", ...]]}
+    d = _json_apos(html, "const DATA=")
+    return _iso(r[0] for r in d["recs"]) if d else None
+
+
 EXTRATORES = {
+    "dashboards/micromobilidade/index.html": _micromobilidade,
+    "dashboards/vida-no-transito/index.html": _vida,
+    "dashboards/waze/alagamentos/index.html": _alagamentos,
     "dashboards/waze/acidentes/painel/index.html": _const_d,
     "dashboards/waze/acidentes/comparativo/index.html": _cols_arr,
     "dashboards/waze/buracos/index.html": _const_d,

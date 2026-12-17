@@ -263,3 +263,5 @@ body:has(.pbi-embedded-dashboard) .pbi-breadcrumb-wrap { display: none; }
 .pbi-periodo-faixa span { display: block; font-size: 0.75rem; opacity: 0.8; text-transform: uppercase; letter-spacing: 0.05em; }
 .pbi-periodo-faixa b { font-weight: 700; }
 @media (max-width: 760px) { .pbi-periodo-faixa { justify-self: start; text-align: left; max-width: none; } }
+.pbi-periodo-faixa.escuro { color: #16203a; margin-left: auto; }
+.pbi-periodo-faixa.escuro span { color: #5b6372; opacity: 1; }

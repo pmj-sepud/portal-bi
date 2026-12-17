@@ -250,3 +250,11 @@
   .pbi-placeholder-shell { padding: 1.1rem; }
   .pbi-footer-inner { padding: 1.1rem; flex-direction: column; align-items: flex-start; }
 }
+
+/* 17/12/2026 — páginas de dashboard mostram só o painel: sem a faixa de caminho/título do portal.
+   O "Período dos dados" vai para a barra escura do topo (main.js), salvo quando o painel já o mostra. */
+body:has(.pbi-embedded-dashboard) .pbi-breadcrumb-wrap { display: none; }
+.pbi-chrome-periodo { margin-top: 0.2rem; font-size: 0.72rem; color: rgba(255, 255, 255, 0.72); text-align: center; }
+.pbi-chrome-periodo strong { color: #ffffff; font-weight: 600; }
+/* painéis com faixa azul de título: a faixa vai de ponta a ponta (sem a margem lateral herdada da página de origem) */
+.pbi-embedded-dashboard:has(> .top2, > header.top) { padding-inline: 0 !important; }

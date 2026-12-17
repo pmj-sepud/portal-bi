@@ -59,9 +59,21 @@
     bc.appendChild(text);
   }
 
+  /** Páginas de dashboard escondem a faixa de título (CSS); o período dos dados passa para a barra do topo. */
+  function initPeriodoNoTopo() {
+    if (!document.querySelector('.pbi-embedded-dashboard') || document.getElementById('periodo-faixa')) return;
+    const lin = document.querySelector('.pbi-periodo-dados'), nav = document.querySelector('.pbi-chrome-bar nav');
+    if (!lin || !nav || nav.querySelector('.pbi-chrome-periodo')) return;
+    const p = document.createElement('div');
+    p.className = 'pbi-chrome-periodo';
+    p.innerHTML = lin.innerHTML;
+    nav.appendChild(p);
+  }
+
   document.addEventListener('DOMContentLoaded', () => {
     initClock();
     initCardStagger();
     initBreadcrumbLayout();
+    initPeriodoNoTopo();
   });
 })();

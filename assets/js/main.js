@@ -59,15 +59,37 @@
     bc.appendChild(text);
   }
 
-  /** Páginas de dashboard escondem a faixa de título (CSS); o período dos dados passa para a barra do topo. */
+  /** Páginas de dashboard escondem a faixa de título (CSS). O período dos dados vai para o canto direito da faixa
+   *  azul do painel (como no Sinistros); sem faixa adequada, fica na barra escura do topo. */
   function initPeriodoNoTopo() {
-    if (!document.querySelector('.pbi-embedded-dashboard') || document.getElementById('periodo-faixa')) return;
-    const lin = document.querySelector('.pbi-periodo-dados'), nav = document.querySelector('.pbi-chrome-bar nav');
-    if (!lin || !nav || nav.querySelector('.pbi-chrome-periodo')) return;
-    const p = document.createElement('div');
-    p.className = 'pbi-chrome-periodo';
-    p.innerHTML = lin.innerHTML;
-    nav.appendChild(p);
+    const d = document.querySelector('.pbi-embedded-dashboard');
+    if (!d || document.getElementById('periodo-faixa')) return;
+    const lin = document.querySelector('.pbi-periodo-dados');
+    if (!lin || !lin.querySelector('strong')) return;
+    const t = lin.querySelector('strong').textContent.trim();
+    const bloco = document.createElement('div');
+    bloco.className = 'pbi-periodo-faixa';
+    bloco.innerHTML = '<span>Período dos dados</span><b></b>';
+    const m = t.match(/^(.*?)( \(.*\))?$/);
+    bloco.querySelector('b').textContent = m[1];
+    if (m[2]) bloco.appendChild(document.createTextNode(m[2]));
+    const h = d.querySelector('header');
+    const slot = h && h.lastElementChild;
+    if (h && slot && slot.tagName === 'DIV' && h.children.length === 3 && !slot.textContent.trim()) {
+      slot.replaceWith(bloco);                                      // canto direito vazio
+    } else if (h && slot && /\b(meta|hr)\b/.test(slot.className) && h.children.length === 3) {
+      bloco.title = slot.textContent.replace(/\s+/g, ' ').trim();   // troca o texto curto da fonte pelo período
+      slot.replaceWith(bloco);
+    } else if (h && slot && slot.tagName === 'BUTTON' && h.classList.contains('topbar')) {
+      h.insertBefore(bloco, slot);                                  // faixa com botão no fim
+    } else {
+      const nav = document.querySelector('.pbi-chrome-bar nav');
+      if (!nav || nav.querySelector('.pbi-chrome-periodo')) return;
+      const p = document.createElement('div');
+      p.className = 'pbi-chrome-periodo';
+      p.innerHTML = lin.innerHTML;
+      nav.appendChild(p);
+    }
   }
 
   document.addEventListener('DOMContentLoaded', () => {

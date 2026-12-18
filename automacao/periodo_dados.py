@@ -97,7 +97,6 @@ EXTRATORES = {
     "dashboards/vida-no-transito/index.html": _vida,
     "dashboards/waze/alagamentos/index.html": _alagamentos,
     "dashboards/waze/acidentes/painel/index.html": _const_d,
-    "dashboards/waze/acidentes/comparativo/index.html": _cols_arr,
     "dashboards/waze/buracos/index.html": _const_d,
     "dashboards/waze/alertas/index.html": _alertas,
     "dashboards/waze/ranqueamento/congestionamentos/index.html": _congestionamentos,

@@ -85,9 +85,8 @@ REGISTRO: dict[str, dict] = {
         "subpaineis": [
             {"pasta": "Waze UMO/Acidentes Waze", "html_gerado": "Dashboard_Acidentes_Waze_Joinville.html",
              "portal": "dashboards/waze/acidentes/painel/index.html", "profundidade": "../../../../"},
-            # desde 25/10/2026 dashboards/waze/acidentes/ e uma pagina de escolha (painel/ e comparativo/)
-            {"pasta": "Waze UMO/Acidentes Waze", "html_gerado": "Acidentes_Waze_Dashboard.html",
-             "portal": "dashboards/waze/acidentes/comparativo/index.html", "profundidade": "../../../../"},
+            # desde 25/10/2026 dashboards/waze/acidentes/ e uma pagina de escolha; o Comparativo
+            # (Acidentes_Waze_Dashboard.html -> acidentes/comparativo/) foi excluido do portal em 18/12/2026 a pedido
             {"pasta": "Waze UMO/Alagamentos", "html_gerado": "Alagamentos_Joinville_dashboard.html",
              "portal": "dashboards/waze/alagamentos/index.html", "profundidade": "../../../"},
             {"pasta": "Waze UMO/Buracos na Via", "html_gerado": "Dashboard_Buracos_Waze_Joinville.html",

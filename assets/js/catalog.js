@@ -19,7 +19,7 @@ window.PORTAL_CATALOG = {
       id: "acidentes", nome: "Sinistros SEPUR", cor: "#b42318",
       grupo: "Segurança", versao: "v2.0", responsavel: "UMO — Unidade de Mobilidade",
       fonte: "CBVJ — Corpo de Bombeiros Voluntários", tags: ["trânsito", "vítimas", "segurança"],
-      descricao: "Sinistros de trânsito atendidos pelos Bombeiros (CBVJ) de 2016 a out/2026: tendência, dia e hora, tipos de colisão, ruas críticas, letalidade e perfil das vítimas.",
+      descricao: "Sinistros de trânsito atendidos pelos Bombeiros (CBVJ) de 2016 a nov/2026: tendência, dia e hora, tipos de colisão, ruas críticas, letalidade e perfil das vítimas.",
       href: "dashboards/acidentes/", bases: 1, atualizacao: "2026-12-04",
       keywords: ["acidentes", "bombeiros", "transito", "cbvj", "vitimas"],
       icone: '<image href="assets/images/icones/acidentes.png" x="0" y="0" width="24" height="24"/>',
@@ -74,12 +74,12 @@ window.PORTAL_CATALOG = {
       keywords: ["waze", "buracos", "alagamentos", "alertas", "ranqueamento", "acidentes", "congestionamento", "congestionamentos", "lentidao", "transito"],
       icone: '<image href="assets/images/icones/waze.png" x="0" y="0" width="24" height="24"/>',
       paineis: [
-        { nome: "Waze · Acidentes", registros: 9794, atualizacao: "2026-12-18" },
+        { nome: "Waze · Acidentes", registros: 10003, atualizacao: "2026-12-24" },
         { nome: "Waze · Alagamentos", registros: 298, atualizacao: "2026-12-03" },
-        { nome: "Waze · Alertas", registros: 515, atualizacao: "2026-12-18" },
-        { nome: "Waze · Buracos na Via", registros: 1000, atualizacao: "2026-12-18" },
+        { nome: "Waze · Alertas", registros: 447, atualizacao: "2026-12-24" },
+        { nome: "Waze · Buracos na Via", registros: 1000, atualizacao: "2026-12-24" },
         { nome: "Waze · Ranqueamento", registros: null, registrosLabel: "16 meses", status: "online", atualizacao: "2026-09-24" },
-        { nome: "Waze · Congestionamentos", registros: null, status: "online", atualizacao: "2026-12-18" }
+        { nome: "Waze · Congestionamentos", registros: null, status: "online", atualizacao: "2026-12-24" }
       ]
     },
     {
@@ -144,7 +144,7 @@ window.PORTAL_META = {
   versao: "2.1.0",
   publicacao: "GitHub Pages",
   url: "https://pmj-sepud.github.io/portal-bi/",
-  ultimaAtualizacao: "2026-12-24T11:36",
+  ultimaAtualizacao: "2026-12-24T11:38",
   auditoria: "100% aprovada",
   framework: 1,
   designSystem: 1,

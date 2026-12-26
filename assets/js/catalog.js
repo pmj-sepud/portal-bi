@@ -113,7 +113,7 @@ window.PORTAL_CATALOG = {
       paineis: [{ nome: "Rede Cicloviária de Joinville", registros: null, status: "online", atualizacao: "2026-12-08" }]
     },
     {
-      id: "intraempreendedorismo", nome: "MVP: Onde eu resolvo?", cor: "#5b4bb7",
+      id: "intraempreendedorismo", oculto: true, nome: "MVP: Onde eu resolvo?", cor: "#5b4bb7",
       grupo: "Administrativo", versao: "v1.0", responsavel: "Secretaria de Pesquisa e Planejamento Urbano – SEPUR",
       fonte: "Carta de Serviços da SEPUR, SAMA e SEFAZ", tags: ["sepur", "sama", "sefaz", "serviços", "buscador"],
       descricao: "MVP: um modelo de linguagem treinado diretamente com a Carta de Serviços e dados do portal da prefeitura. Em linguagem natural, o munícipe descreve seu problema e a IA identifica instantaneamente a necessidade exata e encaminha o solicitante para a secretaria ou setor responsável, informando inclusive pré requisitos de documentação. Eliminamos o erro de transbordo na entrada, reduzimos os atendimentos dessa natureza e garantimos eficiência real para a gestão pública.",
